@@ -1,0 +1,611 @@
+/* ==========================================================================
+   CAMPUSPEED SPLIT-SCREEN AUTH (Premium Executive Telemetry Emerald Theme)
+   - Left 50%: Luminous 3D liquid emerald ribbon backdrop with large,
+     bold -13deg tilted cards bleeding off the edges (matching Salesai reference scale).
+   - Right 50%: Pure white #ffffff canvas with generous, comfortable,
+     modern authentication form and emerald #10b981 tactile accents.
+   - Zero emojis, zero Google/Apple SSO
+   ========================================================================== */
+
+.splitAuthScreen {
+  min-height: 100vh;
+  width: 100vw;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  background: #ffffff;
+  overflow: hidden;
+  position: relative;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+}
+
+@media (max-width: 960px) {
+  .splitAuthScreen {
+    grid-template-columns: 1fr;
+  }
+  .splitShowcaseSide {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   LEFT HALF: Luminous 3D Emerald Ribbon Showcase & Massive Bleeding Deck
+   -------------------------------------------------------------------------- */
+.splitShowcaseSide {
+  position: relative;
+  background-color: #022a21;
+  background-image: url('./assets/emerald-fluid-ribbons.svg');
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 52px;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.08);
+}
+
+/* Top Left Brand Row (Matches Salesai mark in reference) */
+.splitBrandRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 50;
+}
+
+.splitBrandIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.splitBrandTitle {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Tilted Deck Viewport - Sized to bleed boldly off all 4 edges */
+.tiltedDeckViewport {
+  position: absolute;
+  top: -65px;
+  left: -90px;
+  width: calc(100% + 220px);
+  height: calc(100% + 280px);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  z-index: 5;
+}
+
+/* Angled Grid Deck (Rotated -13deg and scaled up to 1.30 to fill the entire left half) */
+.tiltedDeck {
+  display: flex;
+  gap: 32px;
+  transform: rotate(-13deg) scale(1.30);
+  transform-origin: 38% 46%;
+  pointer-events: auto;
+  position: relative;
+}
+
+.tiltedCol {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Tilted Cards Common Spec - Generous, high-craft, deep drop shadows */
+.tiltedCard {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 24px 26px;
+  box-shadow: 
+    0 32px 64px -14px rgba(1, 30, 22, 0.42),
+    0 12px 28px -4px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+  user-select: none;
+}
+
+.tiltedCard:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 
+    0 42px 75px -14px rgba(1, 30, 22, 0.52),
+    0 16px 36px -4px rgba(0, 0, 0, 0.16);
+}
+
+/* Card 1: Stacked Rounded Blocks Alluvial Chart Card */
+.deckChartCard {
+  width: 320px;
+}
+
+.deckCardHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.deckValuesTopRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.deckSubValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: -0.01em;
+}
+
+.deckMainValue {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Stacked Rounded Block Pillars with Alluvial Flow SVG */
+.deckAlluvialWrapper {
+  position: relative;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 10px 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.alluvialFlowSvg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.stackedPillarCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.stackedBlocksGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 72px;
+}
+
+.stackedBlock {
+  width: 100%;
+  border-radius: 9px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.blockGreen1 { height: 28px; background: #10b981; }
+.blockAmber1 { height: 18px; background: #fcd34d; }
+.blockCoral1 { height: 14px; background: #f97316; }
+
+.blockGreen2 { height: 38px; background: #10b981; }
+.blockAmber2 { height: 22px; background: #fcd34d; }
+.blockCoral2 { height: 18px; background: #f97316; }
+
+.pillarLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.deckCardPillsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.deckChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.deckChipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+.dotGreen { background: #10b981; }
+.dotAmber { background: #fcd34d; }
+.dotCoral { background: #f97316; }
+
+/* Card 2 & Card 5: Audit & Income Cards */
+.deckAuditCard {
+  width: 320px;
+}
+
+.deckCardLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.deckCardTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.deckIconPill {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  display: grid;
+  place-items: center;
+}
+
+.deckCardTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.deckAuditNumber {
+  font-size: 34px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.deckTrendRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.deckTrendBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.deckTrendSub {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* Col 2 Cards */
+.deckMetricCard {
+  width: 320px;
+}
+
+.deckPillsCard {
+  width: 320px;
+  padding: 18px 22px;
+}
+
+.deckTopPillsWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.deckPillTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+/* FLOATING HERO SQUIRCLE CHIPS (Layered elevated chips directly matching reference) */
+.floatingSquircleChip {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 
+    0 30px 65px -10px rgba(1, 30, 22, 0.45),
+    0 10px 26px rgba(0, 0, 0, 0.16),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  user-select: none;
+}
+
+/* Amazon / AWS Hero Chip (Tilted in parallel with cards, overlapping junction) */
+.chipAwsCenter {
+  top: 46%;
+  left: 56%;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  width: 116px;
+  height: 116px;
+  animation: heroSquircleFloat 4s infinite ease-in-out;
+}
+
+.chipAwsCenter:hover {
+  transform: translate(-50%, -54%) rotate(-13deg) scale(1.08);
+  box-shadow: 0 40px 75px -10px rgba(1, 30, 22, 0.55);
+}
+
+/* Shopify / Raspberry Pi Bottom Chip (Tilted in parallel, overlapping bottom-right of bottom card) */
+.chipRaspberryBottom {
+  bottom: -2%;
+  left: 41%;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  width: 104px;
+  height: 104px;
+  animation: rpiSquircleFloat 4s infinite ease-in-out 1.2s;
+}
+
+.chipRaspberryBottom:hover {
+  transform: translate(-50%, -54%) rotate(-13deg) scale(1.08);
+  box-shadow: 0 38px 70px -10px rgba(1, 30, 22, 0.52);
+}
+
+@keyframes heroSquircleFloat {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-13deg); }
+  50% { transform: translate(-50%, -53%) rotate(-11deg); }
+}
+
+@keyframes rpiSquircleFloat {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-13deg); }
+  50% { transform: translate(-50%, -53%) rotate(-15deg); }
+}
+
+.squircleLogoImg {
+  width: 84px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.squircleRpiImg {
+  width: 60px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   RIGHT HALF: Generous, Well-Proportioned Auth Panel (Green Theme Accents)
+   -------------------------------------------------------------------------- */
+.splitAuthPanel {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 48px;
+  position: relative;
+  z-index: 10;
+}
+
+.splitAuthBox {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+}
+
+.splitAuthTitle {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  text-align: center;
+  margin: 0 0 32px 0;
+}
+
+.splitInputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.splitField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.splitInput {
+  width: 100%;
+  height: 52px;
+  background: #f3f4f6;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #0f172a;
+  outline: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.splitInput:focus {
+  background: #ffffff;
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.splitInput::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.splitPasswordToggle {
+  position: absolute;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+}
+
+.splitPasswordToggle:hover {
+  color: #0f172a;
+}
+
+.splitOptionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+  font-size: 13px;
+}
+
+.splitRememberMe {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 500;
+}
+
+.splitRememberMe input {
+  accent-color: #10b981;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.splitForgotLink {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+
+.splitForgotLink:hover {
+  color: #0f172a;
+  text-decoration: underline;
+}
+
+.splitSubmitBtn {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 20px -2px rgba(16, 185, 129, 0.38);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splitSubmitBtn:hover {
+  background: #059669;
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 24px -2px rgba(16, 185, 129, 0.48);
+}
+
+.splitSubmitBtn:active {
+  transform: translateY(0);
+}
+
+.splitDemoPillsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.splitDemoPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.splitDemoPill:hover {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.splitTrustBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 24px;
+}
