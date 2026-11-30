@@ -1,0 +1,9 @@
+# Vite build outputs
+dist/
+dist-ssr/
+
+# Local env files
+*.local
+
+# Vite dev cache
+node_modules/.vite/
