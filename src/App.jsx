@@ -1,38 +1,11 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import {
-  Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, Bell,
-  Calendar, Camera, Car, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign,
+  Activity, AlertTriangle, ArrowDown, ArrowDownRight, ArrowUpRight, BarChart3, Bell,
+  Calendar, Camera, Car, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, CircleUser,
   Clock, Cloud, Database, Eye, EyeOff, Filter, Gauge, Image as ImageIcon, Info, LayoutDashboard, Lock,
   LogIn, LogOut, Mail, Menu, MoreVertical, Pause, Play, Search, Server, Settings, ShieldAlert,
   ShieldCheck, Smartphone, Sparkles, UserCheck, Users, Wifi, X, Zap
 } from 'lucide-react';
-import {
-  CarGlassIcon,
-  TriangleAlertGlassIcon,
-  CircleAlertGlassIcon,
-  ShieldAlertGlassIcon,
-  UsersGlassIcon,
-  CircleUserGlassIcon,
-  CircleCheckGlassIcon,
-  BadgeCheckGlassIcon,
-  CloudGlassIcon,
-  LayoutDashboardGlassIcon,
-  CameraGlassIcon,
-  ChartColumnGlassIcon,
-  DollarSignGlassIcon,
-  ActivityGlassIcon,
-  SettingsGlassIcon,
-  BellGlassIcon,
-  SearchGlassIcon,
-  GaugeGlassIcon,
-  ServerGlassIcon,
-  DatabaseGlassIcon,
-  ZapGlassIcon,
-  ClockGlassIcon,
-  LockGlassIcon,
-  MailGlassIcon,
-  CheckGlassIcon
-} from '@thesvg/ui-react';
 
 import awsIotCoreSvg from './assets/aws/aws-iot-core.svg';
 import awsLambdaSvg from './assets/aws/aws-lambda.svg';
@@ -43,43 +16,59 @@ import awsCognitoSvg from './assets/aws/aws-cognito.svg';
 import awsCloudFrontSvg from './assets/aws/aws-cloudfront.svg';
 import awsCloudWatchSvg from './assets/aws/aws-cloudwatch.svg';
 import awsBrandSvg from './assets/aws/aws-brand.svg';
-import awsBrandDarkSvg from './assets/aws/aws-brand-dark.svg';
 import raspberryPiSvg from './assets/aws/raspberry-pi.svg';
-import './split-auth.css';
+import AsciiField from './ascii/AsciiField';
+import {
+  citationScene, detectedCarScene, edgeTowerScene, roadCameraScene, speedZoneScene, topDownCarScene
+} from './ascii/scenes';
+import { gateNightScene } from './ascii/gateNight';
 
-function AwsLogo({ width = 38, height = 23, className = '' }) {
-  return (
-    <svg viewBox="0 0 79 48" width={width} height={height} fill="none" className={className} aria-label="AWS">
-      <path d="M21.5 25.2c-2.8 2.2-6.8 3.4-10.4 3.4-5.1 0-9.3-2.2-9.3-8 0-4.5 2.9-7.8 7.4-9.6 4-1.6 9.6-1.9 13.8-2.4V7.7c0-2.1-.2-4.6-2.3-5.9-1.9-1.1-4.6-1.1-6.7-.4-1.8.6-3.6 1.8-4.7 3.3-.6.8-1.3.9-2.1.4L3.8 2.5C3.1 1.9 3.3 1.1 4 0.4c2.2-2.1 5.4-3.5 9.1-4.1 3.7-.6 8.5-.1 11.6 2.5 3.9 3.3 4.2 7.8 4.2 12.8v11.8c0 1.8.3 3.5 1.1 5.1.6 1.1.3 1.9-.6 2.5l-3.8 2.6c-.7.5-1.5.4-2.1-.4-1.1-1.6-1.8-4-2.3-6.3v-.1h.3zm-1.5-10.7c-3.6.4-8.7.8-11.9 2.4-2.5 1.2-3.6 3.1-3.6 5.5 0 3.2 2.3 4.9 5.4 4.9 2.8 0 5.5-1.1 7.6-3 1.8-1.6 2.5-3.7 2.5-6v-3.8z" fill="#FFFFFF" />
-      <path d="M46.7 3.6l-5.8 22.8c-.3 1.3-.9 1.9-2 1.9h-4.3c-1.1 0-1.7-.6-2-1.9L27.2 3.6c-.3-1.3.3-2.1 1.6-2.1h4.6c1.1 0 1.8.7 2 1.9l3.5 16.2 3.8-16.2c.2-1.2 1-1.9 2-1.9h3.7c1.1 0 1.8.7 2 1.9l3.8 16.2 3.5-16.2c.2-1.2 1-1.9 2-1.9h4.5c1.3 0 1.9.8 1.6 2.1l-5.4 22.8c-.3 1.3-.9 1.9-2 1.9h-4.3c-1.1 0-1.7-.6-2-1.9l-5.8-22.8z" fill="#FFFFFF" />
-      <path d="M78.6 21.6c-.5 1.2-1.4 2.2-2.6 3-2.3 1.6-5.4 2.4-8.6 2.4-4.8 0-9.2-1.8-11.7-4.4-.7-.8-.6-1.8.2-2.5l3.2-2.4c.8-.6 1.7-.5 2.5.2 1.6 1.5 3.8 2.6 6.1 2.6 2.3 0 4.2-.9 4.2-2.4 0-1.2-.8-1.9-2.7-2.6l-5.2-1.8c-4.4-1.5-6.5-3.8-6.5-7.5 0-4.7 4.1-8.5 10.5-8.5 3.4 0 6.6 1 8.9 2.7.8.6.9 1.6.3 2.4l-2.8 2.6c-.7.7-1.6.6-2.4-.1-1.3-1.1-3-1.7-4.5-1.7-2.1 0-3.6.8-3.6 2 0 1 .8 1.6 2.8 2.3l5.1 1.7c4.6 1.6 6.8 3.9 6.8 7.8.1 1.3-.3 2.7-.9 3.9z" fill="#FFFFFF" />
-      <path d="M4.6 36.4c10.3 5.8 22.9 8.9 36.5 8.9 18.2 0 35.1-5.8 48.9-15.7 1.5-1.1 2.5.5 1.2 1.8-14.8 14.5-33.7 21.6-53.4 21.6-14.6 0-28.8-4-40.1-11.3-1.6-1.1-1-2.7.9-2.9v-.2z" fill="#FF9900" />
-      <path d="M89.1 26.4c-1.8-2.3-11.9-1.1-16.6-.6-1.4.2-1.6-1-.4-1.9 8-5.7 21.2-4 22.7-2.2 1.5 1.9-3.9 20-11.5 26.3-1.2 1.1-2.3.5-1.8-.9 1.7-4.4 5.8-13.8 7.6-20.7z" fill="#FF9900" />
-    </svg>
-  );
-}
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
 
+// ASCII scenes are created once and shared; see src/ascii.
+const heroGate = gateNightScene({
+  // LED board: value, caption, and true when it is a warning
+  messages: [
+    ['35', 'km/h limit'],
+    ['1,284', 'vehicles'],
+    ['93.3%', 'compliant'],
+    ['86', 'violations', true],
+  ],
+  // Cars in the picture. Odd entries drive in, so only the others are measured.
+  passes: [
+    { speed: 31 },
+    { speed: 29 },
+    { speed: 52, plate: 'MDE 4582' },
+    { speed: 33 },
+  ],
+});
+const heroRadar = topDownCarScene();
+const heroSpeedZone = speedZoneScene();
+const heroCloud = edgeTowerScene();
+const liveRoad = roadCameraScene({ plate: 'MDE 4582' });
+const peakIncident = citationScene({ tag: 'Vehicle · 97%', plate: 'WXY 8812', zoom: 0.96, cy: 0.5 });
+const loginCar = detectedCarScene({ cx: 0.5, cy: 0.49, zoom: 1.08 });
+
 const NAV_GROUPS = [
   {
     title: 'Platform',
     items: [
-      ['Overview', LayoutDashboardGlassIcon],
-      ['Live Monitoring', CameraGlassIcon],
-      ['Violations', TriangleAlertGlassIcon],
-      ['Vehicle Records', CarGlassIcon],
-      ['Analytics', ChartColumnGlassIcon],
+      ['Overview', LayoutDashboard],
+      ['Live Monitoring', Camera],
+      ['Violations', AlertTriangle],
+      ['Vehicle Records', Car],
+      ['Analytics', BarChart3],
     ]
   },
   {
     title: 'System',
     items: [
-      ['Cost Summary', DollarSignGlassIcon],
-      ['System Health', ActivityGlassIcon],
-      ['Settings', SettingsGlassIcon],
+      ['Cost Summary', CircleDollarSign],
+      ['System Health', Activity],
+      ['Settings', Settings],
     ]
   }
 ];
@@ -365,9 +354,9 @@ const dailyHistoryData = [
 ];
 
 const systemItems = [
-  { name: 'Camera / CAM-01', status: 'Online · 30 FPS', icon: Camera, color: '#10b981' },
+  { name: 'Camera / CAM-01', status: 'Online · 30 FPS', icon: Camera, color: 'var(--mint)' },
   { name: 'Raspberry Pi 4', status: 'Edge Operational', svg: raspberryPiSvg },
-  { name: 'Network / WiFi', status: '5.2 GHz · Connected', icon: Wifi, color: '#0284c7' },
+  { name: 'Network / WiFi', status: '5.2 GHz · Connected', icon: Wifi, color: 'var(--sage)' },
   { name: 'AWS IoT Core', status: 'MQTT Bridge Active', svg: awsIotCoreSvg },
   { name: 'AWS Lambda', status: 'Event Handler Healthy', svg: awsLambdaSvg },
   { name: 'Amazon DynamoDB', status: 'Low Latency Read/Write', svg: awsDynamoDbSvg },
@@ -422,14 +411,14 @@ function App() {
           <div className="brandMark natureBrandIcon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M12 7V12L15.5 14" stroke="#10b981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M18 3C18 3 21 4 21 7C21 10 18 11 18 11" stroke="#ccff00" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M12 7V12L15.5 14" stroke="var(--mint)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M18 3C18 3 21 4 21 7C21 10 18 11 18 11" stroke="var(--sage)" strokeWidth="2.2" strokeLinecap="round" />
               <circle cx="12" cy="12" r="2" fill="currentColor" />
             </svg>
           </div>
           {(!sidebarCollapsed || sidebarOpen) && (
             <div className="brandText">
-              <b>CAMPUSPEED</b>
+              <b className="wordmark">CAMPU<span>SPEED</span><i aria-hidden="true" /></b>
               <small>UTeM Campus Traffic</small>
             </div>
           )}
@@ -517,7 +506,7 @@ function App() {
           </div>
 
           <div className="topSearchWrap">
-            <SearchGlassIcon size={16} strokeWidth={1.75} className="topSearchIcon" />
+            <Search size={16} strokeWidth={1.75} className="topSearchIcon" />
             <input
               type="text"
               placeholder="Search plate, user, location..."
@@ -530,7 +519,7 @@ function App() {
 
           <div className="topRight">
             <div className="topStatusPill dark" title="Bandwidth savings via edge computing">
-              <ZapGlassIcon size={14} strokeWidth={1.75} />
+              <Zap size={14} strokeWidth={1.75} />
               <span>93.3% Saved</span>
             </div>
             <div className="topStatusPill live" title="CAM-01 Edge camera operational">
@@ -597,40 +586,42 @@ function subtitle(page) {
 }
 
 // --------------------------------------------------------------------------
-// 1. OVERVIEW PAGE (Warm Editorial & Telemetry Standard)
+// 1. OVERVIEW PAGE
 // --------------------------------------------------------------------------
 function Overview({ setPage, setSelected }) {
   return (
     <div className="overviewView">
-      {/* Editorial Hero Banner (Inspired by Reference Design) */}
+      {/* Hero: the campus itself, read as characters */}
       <div className="filkoHeroBanner">
-        {/* Ambient Telemetry Sensor Arcs */}
-        <svg className="filkoAmbientLines" viewBox="0 0 1200 240" fill="none" preserveAspectRatio="none">
-          <path d="M-80 180 C240 20 600 260 920 40 C1080 -70 1180 80 1280 60" stroke="#10b981" strokeWidth="2" strokeOpacity="0.16" />
-          <path d="M60 240 C320 80 680 200 960 -30" stroke="#10b981" strokeWidth="1.5" strokeOpacity="0.10" />
-          <path d="M400 260 C700 80 950 160 1160 -10" stroke="#94a3b8" strokeWidth="1.2" strokeOpacity="0.15" />
-        </svg>
-
-        <div className="filkoHeroContent">
-          <span className="filkoHeroEyebrow">UTeM Smart Road Monitoring · CAM-01 Active</span>
-          <h2 className="filkoHeroTitle">
-            You've monitored <b>1,284 vehicles</b> today with <b>93.3% compliance</b>
-          </h2>
-          <div className="filkoHeroActions">
-            <button className="filkoHeroBtn natureHeroActionBtn" onClick={() => setPage('Live Monitoring')}>
-              <span>View Live Feed</span>
-              <span className="heroBtnArrowCircle">
-                <ArrowUpRight size={15} strokeWidth={2.8} />
-              </span>
-            </button>
-            <button className="filkoHeroSecondaryBtn" onClick={() => setPage('Vehicle Records')}>
-              User Registry
-            </button>
+        <div className="heroStage">
+          <AsciiField
+            scene={heroGate}
+            size={6}
+            fps={12}
+            className="heroGate"
+            label="The UTeM main gate at night, drawn in text characters: cars pass under the canopies while CAM-01 reads their speed, and the LED board cycles through today's figures"
+          />
+          <div className="filkoHeroContent">
+            <h2 className="filkoHeroTitle">
+              You've monitored <b>1,284 vehicles</b> today with <b className="heroAccent">93.3% compliance<i className="cursor" aria-hidden="true" /></b>
+            </h2>
+            <div className="filkoHeroActions">
+              <button className="filkoHeroBtn" onClick={() => setPage('Live Monitoring')}>
+                <span>View Live Feed</span>
+                <span className="btnSquare">
+                  <ArrowUpRight size={14} strokeWidth={2.2} />
+                </span>
+              </button>
+              <button className="filkoHeroSecondaryBtn" onClick={() => setPage('Vehicle Records')}>
+                User Registry
+              </button>
+            </div>
+            <span className="filkoHeroEyebrow">UTeM Smart Road Monitoring · CAM-01 Active</span>
           </div>
         </div>
 
         <div className="filkoHeroCards">
-          {/* Card 01: Light Card with Custom Optical Car & Radar SVG */}
+          {/* Card 01: car under the radar, seen from above */}
           <button type="button" className="filkoFeatureCard cardLight" onClick={() => setPage('Live Monitoring')} title="Open Live Radar">
             <div className="fCardHead">
               <span className="fCardNum">01</span>
@@ -641,40 +632,14 @@ function Overview({ setPage, setSelected }) {
               <p className="fCardSub">CAM-01 30 FPS</p>
             </div>
             <div className="cardSvgArt">
-              <svg viewBox="0 0 140 100" fill="none" className="cardArtSvg">
-                {/* Laser Road Sensor Grid */}
-                <rect x="15" y="10" width="110" height="80" rx="8" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1" />
-                <path d="M15 35 H125 M15 55 H125 M15 75 H125" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
-                <path d="M70 10 V90" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4" />
-                {/* Vehicle Body */}
-                <g className="artVehicleGroup">
-                  <rect x="44" y="24" width="6" height="12" rx="2" fill="#0f172a" />
-                  <rect x="90" y="24" width="6" height="12" rx="2" fill="#0f172a" />
-                  <rect x="44" y="64" width="6" height="12" rx="2" fill="#0f172a" />
-                  <rect x="90" y="64" width="6" height="12" rx="2" fill="#0f172a" />
-                  <rect x="48" y="20" width="44" height="60" rx="10" fill="#0f172a" />
-                  <path d="M52 35 C52 31 56 28 60 28 H80 C84 28 88 31 88 35 V42 H52 V35 Z" fill="#38bdf8" fillOpacity="0.85" />
-                  <rect x="54" y="44" width="32" height="22" rx="4" fill="#27272a" />
-                  <path d="M54 70 H86 V74 C86 76 84 78 82 78 H58 C56 78 54 76 54 74 V70 Z" fill="#38bdf8" fillOpacity="0.7" />
-                  <circle cx="53" cy="22" r="2.5" fill="#fef08a" />
-                  <circle cx="87" cy="22" r="2.5" fill="#fef08a" />
-                </g>
-                {/* Targeting Reticle & Scan */}
-                <g className="artTargetReticle">
-                  <path d="M38 22 H46 M38 22 V30" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M102 22 H94 M102 22 V30" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M38 78 H46 M38 78 V70" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M102 78 H94 M102 78 V70" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-                  <line x1="38" y1="50" x2="102" y2="50" stroke="#ef4444" strokeWidth="1.5" strokeOpacity="0.85" className="artLaserScan" />
-                </g>
-              </svg>
+              <AsciiField scene={heroRadar} size={6} play="hover" />
             </div>
             <div className="fCardFooter">
               <span className="fCardTag">42 km/h (+7)</span>
             </div>
           </button>
 
-          {/* Card 02: Vibrant Yellow Card with 3D Wireframe Globe SVG */}
+          {/* Card 02: 35 km/h zone globe */}
           <button type="button" className="filkoFeatureCard cardYellow" onClick={() => setPage('Violations')} title="View Speeding Incidents">
             <div className="fCardHead">
               <span className="fCardNum">02</span>
@@ -685,27 +650,14 @@ function Overview({ setPage, setSelected }) {
               <p className="fCardSub">35 km/h Zone</p>
             </div>
             <div className="cardSvgArt">
-              <svg viewBox="0 0 140 100" fill="none" className="cardArtSvg">
-                {/* Optical Speed Zone Radar with crisp emerald telemetry */}
-                <g className="artGlobeGroup">
-                  <circle cx="70" cy="52" r="38" stroke="#10b981" strokeWidth="1.6" strokeOpacity="0.85" />
-                  <ellipse cx="70" cy="52" rx="38" ry="14" stroke="#475569" strokeWidth="1.2" strokeOpacity="0.7" />
-                  <ellipse cx="70" cy="52" rx="14" ry="38" stroke="#475569" strokeWidth="1.2" strokeOpacity="0.7" />
-                  <ellipse cx="70" cy="52" rx="26" ry="38" stroke="#64748b" strokeWidth="1" strokeOpacity="0.5" />
-                  <line x1="37" y1="34" x2="103" y2="34" stroke="#475569" strokeWidth="1" strokeOpacity="0.8" />
-                  <line x1="37" y1="70" x2="103" y2="70" stroke="#475569" strokeWidth="1" strokeOpacity="0.8" />
-                  {/* Center Limit Badge */}
-                  <rect x="52" y="38" width="36" height="26" rx="6" fill="#10b981" />
-                  <text x="70" y="56" fill="#0f172a" fontSize="14" fontWeight="900" textAnchor="middle" fontFamily="system-ui">35</text>
-                </g>
-              </svg>
+              <AsciiField scene={heroSpeedZone} size={6} play="hover" />
             </div>
             <div className="fCardFooter">
               <span className="fCardTagDark">Main Gate Radar</span>
             </div>
           </button>
 
-          {/* Card 03: Vibrant Purple Card with Architectural Tower & Cloud Mesh SVG */}
+          {/* Card 03: edge tower and cloud uplink */}
           <button type="button" className="filkoFeatureCard cardPurple" onClick={() => setPage('Cost Summary')} title="View Bandwidth & Cloud Savings">
             <div className="fCardHead">
               <span className="fCardNum">03</span>
@@ -716,23 +668,7 @@ function Overview({ setPage, setSelected }) {
               <p className="fCardSub">Selective Sync</p>
             </div>
             <div className="cardSvgArt">
-              <svg viewBox="0 0 140 100" fill="none" className="cardArtSvg">
-                {/* Architectural Edge Telemetry Tower with crisp emerald & slate */}
-                <g className="artTowerGroup">
-                  <path d="M52 24 C52 18 58 14 64 14 C68 10 74 10 78 14 C84 12 90 16 90 22 C94 22 98 26 98 30 C98 34 94 38 90 38 H52 C46 38 42 34 42 29 C42 24 47 22 52 24 Z" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" strokeWidth="1.2" />
-                  <circle cx="70" cy="24" r="3" fill="#10b981" />
-                  <path d="M48 16 C38 24 38 34 48 42" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" strokeOpacity="0.8" />
-                  <path d="M92 16 C102 24 102 34 92 42" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" strokeOpacity="0.8" />
-                  <line x1="70" y1="38" x2="70" y2="48" stroke="#64748b" strokeWidth="2" />
-                  <rect x="60" y="48" width="20" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-                  <circle cx="70" cy="58" r="6" fill="#059669" />
-                  <line x1="70" y1="54" x2="70" y2="58" stroke="#ffffff" strokeWidth="1.5" />
-                  <line x1="70" y1="58" x2="73" y2="58" stroke="#ffffff" strokeWidth="1.5" />
-                  <path d="M56 68 L52 94 H88 L84 68 Z" fill="rgba(15, 23, 42, 0.04)" stroke="#64748b" strokeWidth="1.2" />
-                  <line x1="56" y1="78" x2="84" y2="78" stroke="#cbd5e1" strokeWidth="1" strokeOpacity="0.8" />
-                  <line x1="54" y1="86" x2="86" y2="86" stroke="#cbd5e1" strokeWidth="1" strokeOpacity="0.8" />
-                </g>
-              </svg>
+              <AsciiField scene={heroCloud} size={6} play="hover" />
             </div>
             <div className="fCardFooter">
               <span className="fCardTagPurple">93.3% Saved (124 MB)</span>
@@ -744,32 +680,32 @@ function Overview({ setPage, setSelected }) {
       {/* KPI Summary Strip */}
       <div className="kpisGrid">
         <KpiCard
-          icon={CarGlassIcon}
+          icon={Car}
           label="Total Vehicles"
           value="1,284"
           sub="+8.2% vs yesterday"
-          color="#10b981"
+          color="var(--mint)"
         />
         <KpiCard
-          icon={TriangleAlertGlassIcon}
+          icon={AlertTriangle}
           label="Speeding Violations"
           value="86"
           sub="6.7% violation rate"
-          color="#ef4444"
+          color="var(--danger)"
         />
         <KpiCard
-          icon={UsersGlassIcon}
+          icon={Users}
           label="Monitored Users"
           value="142"
           sub="93.3% compliance rate"
-          color="#0284c7"
+          color="var(--sage)"
         />
         <KpiCard
-          icon={CloudGlassIcon}
+          icon={Cloud}
           label="Cloud Events Stored"
           value="86"
           sub="93.3% bandwidth saved"
-          color="#10b981"
+          color="var(--mint)"
         />
       </div>
 
@@ -864,31 +800,20 @@ function Overview({ setPage, setSelected }) {
             />
             <div className="chartBox">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trafficTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart data={trafficTrend} margin={{ top: 10, right: 24, left: -16, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="vehiclesArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
-                    </linearGradient>
-                    <linearGradient id="violationsArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0.01} />
-                    </linearGradient>
+                    <GlyphPattern id="vehiclesArea" glyph=":" color="var(--mint)" opacity={0.75} />
+                    <GlyphPattern id="violationsArea" glyph="8" color="var(--danger)" opacity={0.9} />
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
+                  <XAxis dataKey="time" stroke="var(--mute)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--mute)" fontSize={11} tickLine={false} />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderRadius: '10px',
-                      border: '1px solid #1e293b',
-                      color: '#ffffff',
-                      boxShadow: '0 8px 20px -2px rgba(15, 23, 42, 0.25)',
-                    }}
+                    cursor={{ stroke: 'var(--mute)' }}
+                    contentStyle={CHART_TOOLTIP}
                   />
-                  <Area type="monotone" dataKey="vehicles" name="Vehicles" stroke="#10b981" fill="url(#vehiclesArea)" strokeWidth={2.4} />
-                  <Area type="monotone" dataKey="violations" name="Violations" stroke="#ef4444" fill="url(#violationsArea)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="vehicles" name="Vehicles" stroke="var(--mint)" fill="url(#vehiclesArea)" strokeWidth={2.4} />
+                  <Area type="monotone" dataKey="violations" name="Violations" stroke="var(--danger)" fill="url(#violationsArea)" strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -1027,120 +952,13 @@ function LiveCard({ large = false }) {
       <PanelHeader title="Live Traffic Monitoring" subtitle="CAM-01 Online · 35 km/h speed zone" />
       <div className={`cameraBox modernRadarBox ${large ? 'large' : ''}`}>
         <div className="modernRadarCanvas">
-          {/* Ambient Video Scanlines and Optical Lens Effect */}
-          <div className="opticalLensScanline" />
-
-          {/* Perspective Road Geometry SVG */}
-          <svg className="radarRoadSvg" viewBox="0 0 600 340" fill="none" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="liveRoadGrad" x1="0" y1="0" x2="0" y2="340" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stopColor="#090d16" />
-                <stop offset="100%" stopColor="#040711" />
-              </linearGradient>
-              <linearGradient id="liveLaserSweep" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#10b981" stopOpacity="0" />
-                <stop offset="50%" stopColor="#10b981" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="liveCarChassis" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#1e293b" />
-                <stop offset="50%" stopColor="#334155" />
-                <stop offset="100%" stopColor="#0f172a" />
-              </linearGradient>
-            </defs>
-
-            {/* Asphalt Road Canvas */}
-            <rect width="600" height="340" fill="url(#liveRoadGrad)" />
-
-            {/* Laser Speed Detection Grid Lines */}
-            <g stroke="#1e293b" strokeWidth="1" strokeOpacity="0.6">
-              <line x1="0" y1="60" x2="600" y2="60" />
-              <line x1="0" y1="120" x2="600" y2="120" />
-              <line x1="0" y1="180" x2="600" y2="180" />
-              <line x1="0" y1="240" x2="600" y2="240" />
-              <line x1="0" y1="300" x2="600" y2="300" />
-            </g>
-
-            {/* Road Curbs & Lane Markings */}
-            <line x1="40" y1="0" x2="40" y2="340" stroke="#334155" strokeWidth="2.5" />
-            <line x1="560" y1="0" x2="560" y2="340" stroke="#334155" strokeWidth="2.5" />
-            {/* Center Dashed White Markings */}
-            <line x1="300" y1="0" x2="300" y2="340" stroke="#f8fafc" strokeWidth="2.5" strokeDasharray="24 18" strokeOpacity="0.75" />
-            {/* Inbound / Outbound Direction Arrows */}
-            <path d="M170 50 L170 80 M165 72 L170 80 L175 72" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-            <path d="M430 80 L430 50 M425 58 L430 50 L435 58" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-
-            {/* Optical Laser Speed Baseline Trigger Line */}
-            <line x1="40" y1="205" x2="560" y2="205" stroke="#ef4444" strokeWidth="1.8" strokeDasharray="6 4" strokeOpacity="0.9" />
-            <text x="50" y="198" fill="#ef4444" fontSize="9" fontWeight="800" fontFamily="monospace" letterSpacing="0.08em">TRIGGER LINE · 35 KM/H BASELINE</text>
-
-            {/* ================================================================
-                Detected Target Vehicle (Realistic Modern Top-Down Telemetry Model)
-                ================================================================ */}
-            <g transform="translate(254, 120)">
-              {/* Ground Shadow */}
-              <rect x="-4" y="6" width="96" height="152" rx="20" fill="#000000" fillOpacity="0.6" />
-
-              {/* Tires */}
-              <rect x="-8" y="22" width="10" height="28" rx="4" fill="#090d16" stroke="#1e293b" />
-              <rect x="86" y="22" width="10" height="28" rx="4" fill="#090d16" stroke="#1e293b" />
-              <rect x="-8" y="106" width="10" height="28" rx="4" fill="#090d16" stroke="#1e293b" />
-              <rect x="86" y="106" width="10" height="28" rx="4" fill="#090d16" stroke="#1e293b" />
-
-              {/* Main Vehicle Chassis */}
-              <rect x="0" y="10" width="88" height="142" rx="16" fill="url(#liveCarChassis)" stroke="#475569" strokeWidth="1.5" />
-
-              {/* Front Windshield */}
-              <path d="M10 42 C10 32 18 24 44 24 C70 24 78 32 78 42 L74 58 H14 L10 42 Z" fill="#0284c7" fillOpacity="0.75" stroke="#38bdf8" strokeWidth="1" />
-              {/* Roof */}
-              <rect x="14" y="58" width="60" height="48" rx="6" fill="#1e293b" stroke="#334155" strokeWidth="1" />
-              {/* Rear Windshield */}
-              <path d="M14 106 H74 L78 122 C78 126 72 130 44 130 C16 130 10 126 10 122 L14 106 Z" fill="#0284c7" fillOpacity="0.6" stroke="#38bdf8" strokeWidth="0.8" />
-
-              {/* Headlights (Warm Bright Beam) */}
-              <circle cx="16" cy="16" r="4.5" fill="#fef08a" />
-              <circle cx="72" cy="16" r="4.5" fill="#fef08a" />
-              {/* Tail Lights (Red Brake Beams) */}
-              <rect x="12" y="146" width="14" height="4" rx="2" fill="#ef4444" />
-              <rect x="62" y="146" width="14" height="4" rx="2" fill="#ef4444" />
-
-              {/* Centroid Tracking Crosshair Point */}
-              <circle cx="44" cy="80" r="5" fill="#10b981" fillOpacity="0.4" stroke="#10b981" strokeWidth="1.5" />
-              <circle cx="44" cy="80" r="1.8" fill="#ffffff" />
-            </g>
-
-            {/* ================================================================
-                AI Edge Computer Vision Bounding Box & OCR Reticles
-                ================================================================ */}
-            <g transform="translate(230, 95)">
-              {/* Primary Bounding Box */}
-              <rect x="0" y="0" width="138" height="195" rx="4" fill="none" stroke="#0284c7" strokeWidth="1.5" strokeOpacity="0.8" />
-
-              {/* Optical Corner Brackets [ ] */}
-              <g stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M0 16 V0 H16" />
-                <path d="M122 0 H138 V16" />
-                <path d="M0 179 V195 H16" />
-                <path d="M122 195 H138 V179" />
-              </g>
-
-              {/* AI Classification Pill */}
-              <rect x="0" y="-18" width="112" height="18" rx="4" fill="#0284c7" />
-              <text x="8" y="-5" fill="#ffffff" fontSize="9.5" fontWeight="800" fontFamily="system-ui" letterSpacing="0.04em">
-                Car · 96.4% YOLOv8n
-              </text>
-
-              {/* EasyOCR Plate Scanning Region */}
-              <g transform="translate(18, 198)">
-                <rect x="0" y="0" width="102" height="22" rx="4" fill="#090d16" stroke="#f59e0b" strokeWidth="1.2" />
-                {/* Laser OCR Scan Beam Sweep */}
-                <line x1="6" y1="11" x2="96" y2="11" stroke="#10b981" strokeWidth="1.5" strokeDasharray="4 2" />
-                <text x="51" y="15" fill="#fbbf24" fontSize="10.5" fontWeight="900" textAnchor="middle" fontFamily="monospace" letterSpacing="0.1em">
-                  MDE 4582
-                </text>
-              </g>
-            </g>
-          </svg>
+          <AsciiField
+            scene={liveRoad}
+            size={large ? 7 : 6}
+            fps={12}
+            className="cameraAscii"
+            label="CAM-01 live view: car detected at 96.4% by YOLOv8n, plate MDE 4582, crossing the trigger line at the 35 km/h baseline"
+          />
 
           {/* Top HUD Overlay */}
           <div className="cameraHud">
@@ -1158,6 +976,7 @@ function LiveCard({ large = false }) {
 
           {/* Bottom HUD Telemetry Strip */}
           <div className="cameraHudBottom">
+            <span className="camMeta triggerNote">TRIGGER LINE · 35 KM/H BASELINE</span>
             <span className="camMeta">1080p @ 30fps · LATENCY: 22ms · RASPBERRY PI 4</span>
             <span className="camMeta">EASYOCR: 94.8% · AWS IOT SYNC READY</span>
           </div>
@@ -1212,60 +1031,12 @@ function Violations({ query, setQuery, setSelected }) {
           </div>
           <div className="vCitationBody">
             <div className="vCitationSvgWrap">
-              <svg viewBox="0 0 220 90" fill="none" className="vCitationSvg">
-                <defs>
-                  <linearGradient id="vCitationRoad" x1="0" y1="0" x2="0" y2="90" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stopColor="#0b1120" />
-                    <stop offset="100%" stopColor="#020617" />
-                  </linearGradient>
-                  <linearGradient id="vCitationCar" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#dc2626" />
-                    <stop offset="100%" stopColor="#991b1b" />
-                  </linearGradient>
-                </defs>
-                {/* Modern Dark Perspective Road */}
-                <rect x="0" y="0" width="220" height="90" rx="10" fill="url(#vCitationRoad)" stroke="#1e293b" strokeWidth="1.2" />
-                {/* Road Lane Lines */}
-                <line x1="12" y1="18" x2="208" y2="18" stroke="#334155" strokeWidth="1" strokeDasharray="6 6" strokeOpacity="0.4" />
-                <line x1="12" y1="45" x2="208" y2="45" stroke="#475569" strokeWidth="1.5" strokeDasharray="10 8" strokeOpacity="0.8" />
-                <line x1="12" y1="72" x2="208" y2="72" stroke="#334155" strokeWidth="1" strokeDasharray="6 6" strokeOpacity="0.4" />
-                {/* Laser Speed Baseline Trigger Line */}
-                <line x1="96" y1="6" x2="96" y2="84" stroke="#ef4444" strokeWidth="1.8" strokeDasharray="4 2" strokeOpacity="0.9" />
-
-                {/* Detected Vehicle Chassis Model */}
-                <g transform="translate(68, 26)">
-                  {/* Vehicle Shadow */}
-                  <rect x="2" y="2" width="76" height="34" rx="8" fill="#000" fillOpacity="0.45" />
-                  {/* Vehicle Body */}
-                  <rect x="0" y="0" width="76" height="34" rx="7" fill="url(#vCitationCar)" stroke="#f87171" strokeWidth="1.2" />
-                  {/* Windshield */}
-                  <rect x="18" y="4" width="40" height="26" rx="4" fill="#0f172a" fillOpacity="0.9" stroke="#fca5a5" strokeWidth="0.8" />
-                  {/* Roof Top */}
-                  <rect x="28" y="7" width="20" height="20" rx="3" fill="#991b1b" />
-                  {/* Headlights */}
-                  <circle cx="74" cy="7" r="3" fill="#fef08a" />
-                  <circle cx="74" cy="27" r="3" fill="#fef08a" />
-                  {/* Tail Lights */}
-                  <circle cx="4" cy="7" r="2.5" fill="#fca5a5" />
-                  <circle cx="4" cy="27" r="2.5" fill="#fca5a5" />
-                </g>
-
-                {/* AI Detection Reticle Corners [ ] */}
-                <g stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round">
-                  <path d="M56 16 H66 M56 16 V26" />
-                  <path d="M158 16 H148 M158 16 V26" />
-                  <path d="M56 74 H66 M56 74 V64" />
-                  <path d="M158 74 H148 M158 74 V64" />
-                </g>
-
-                {/* AI Detection Classification Tag */}
-                <rect x="66" y="8" width="62" height="13" rx="3" fill="#0284c7" />
-                <text x="97" y="17.5" fill="#ffffff" fontSize="8" fontWeight="800" textAnchor="middle" fontFamily="monospace">VEHICLE · 97%</text>
-
-                {/* License Tag */}
-                <rect x="122" y="68" width="38" height="14" rx="3" fill="#0f172a" stroke="#f59e0b" strokeWidth="0.9" />
-                <text x="141" y="78" fill="#fcd34d" fontSize="7.5" fontWeight="900" textAnchor="middle" fontFamily="monospace">WXY 8812</text>
-              </svg>
+              <AsciiField
+                scene={peakIncident}
+                size={5}
+                play="never"
+                label="Evidence frame: vehicle detected at 97% confidence, plate WXY 8812"
+              />
             </div>
             <div className="vCitationMeta">
               <div className="vCitationPlateRow">
@@ -1437,7 +1208,7 @@ function ViolationTable({ rows, onView }) {
             <tr key={v.id}>
               <td>
                 <div className="vehicleAvatar">
-                  <CarGlassIcon size={18} strokeWidth={1.75} style={{ color: '#10b981' }} />
+                  <Car size={18} strokeWidth={1.5} />
                 </div>
               </td>
               <td>
@@ -1512,7 +1283,7 @@ function VehicleRecords({ onSelectUser, onSelectViolation }) {
       <div className="userViolationSummary">
         <div className="uvStat">
           <div className="uvGlassIconChip uvChipBlue">
-            <CircleUserGlassIcon size={24} color="#0284c7" />
+            <CircleUser size={24} color="var(--sage)" />
           </div>
           <div>
             <b>{totalUsers}</b>
@@ -1522,7 +1293,7 @@ function VehicleRecords({ onSelectUser, onSelectViolation }) {
         <div className="uvDivider" />
         <div className="uvStat">
           <div className="uvGlassIconChip uvChipRed">
-            <ShieldAlertGlassIcon size={24} color="#ef4444" />
+            <ShieldAlert size={24} color="var(--danger)" />
           </div>
           <div>
             <b>{usersWithViolations} <small>({((usersWithViolations / totalUsers) * 100).toFixed(1)}%)</small></b>
@@ -1532,7 +1303,7 @@ function VehicleRecords({ onSelectUser, onSelectViolation }) {
         <div className="uvDivider" />
         <div className="uvStat">
           <div className="uvGlassIconChip uvChipGreen">
-            <CircleCheckGlassIcon size={24} color="#10b981" />
+            <CheckCircle2 size={24} color="var(--mint)" />
           </div>
           <div>
             <b>{compliantUsers} <small>({((compliantUsers / totalUsers) * 100).toFixed(1)}%)</small></b>
@@ -1542,7 +1313,7 @@ function VehicleRecords({ onSelectUser, onSelectViolation }) {
         <div className="uvDivider" />
         <div className="uvStat">
           <div className="uvGlassIconChip uvChipAmber">
-            <TriangleAlertGlassIcon size={24} color="#f59e0b" />
+            <AlertTriangle size={24} color="var(--warn)" />
           </div>
           <div>
             <b>{repeatViolators}</b>
@@ -1562,22 +1333,22 @@ function VehicleRecords({ onSelectUser, onSelectViolation }) {
           <div className="vDecalWrap">
             <svg viewBox="0 0 280 110" fill="none" className="vDecalSvg">
               {/* Windscreen Glass Texture */}
-              <rect x="0" y="0" width="280" height="110" rx="8" fill="#0f172a" />
+              <rect x="0" y="0" width="280" height="110" rx="2" fill="var(--ink)" />
               {/* Decal Background */}
-              <rect x="15" y="12" width="250" height="86" rx="6" fill="#1e293b" stroke="#10b981" strokeWidth="1.5" />
+              <rect x="15" y="12" width="250" height="86" rx="2" fill="var(--ink-3)" stroke="var(--mint)" strokeWidth="1.5" />
               {/* Header Bar */}
-              <rect x="15" y="12" width="250" height="24" rx="6" fill="#0f172a" />
-              <text x="24" y="27" fill="#ffffff" fontSize="8.5" fontWeight="800" letterSpacing="0.03em">UNIVERSITI TEKNIKAL MALAYSIA MELAKA</text>
+              <rect x="15" y="12" width="250" height="24" rx="2" fill="var(--ink)" />
+              <text x="24" y="27" fill="var(--paper)" fontSize="8.5" fontWeight="500" letterSpacing="0.03em">UNIVERSITI TEKNIKAL MALAYSIA MELAKA</text>
               {/* Decal Pass Content */}
-              <text x="30" y="55" fill="#ccff00" fontSize="13" fontWeight="800">KENDERAAN PELAJAR 2024</text>
-              <text x="30" y="70" fill="#94a3b8" fontSize="9">NO. SIRI: UTM-24-04918</text>
-              <text x="30" y="85" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">MDE 4582</text>
+              <text x="30" y="55" fill="var(--mint)" fontSize="13" fontWeight="500">KENDERAAN PELAJAR 2024</text>
+              <text x="30" y="70" fill="var(--mute)" fontSize="9">NO. SIRI: UTM-24-04918</text>
+              <text x="30" y="85" fill="var(--paper)" fontSize="11" fontWeight="500" fontFamily="monospace">MDE 4582</text>
 
               {/* RFID Antenna Coil Graphic */}
-              <circle cx="230" cy="55" r="18" fill="none" stroke="#10b981" strokeWidth="1.2" strokeDasharray="3 2" />
-              <circle cx="230" cy="55" r="12" fill="none" stroke="#10b981" strokeWidth="1.2" />
-              <circle cx="230" cy="55" r="4" fill="#ccff00" />
-              <text x="230" y="86" fill="#ccff00" fontSize="8" fontWeight="700" textAnchor="middle">VERIFIED</text>
+              <circle cx="230" cy="55" r="18" fill="none" stroke="var(--mint)" strokeWidth="1.2" strokeDasharray="3 2" />
+              <circle cx="230" cy="55" r="12" fill="none" stroke="var(--mint)" strokeWidth="1.2" />
+              <circle cx="230" cy="55" r="4" fill="var(--mint)" />
+              <text x="230" y="86" fill="var(--mint)" fontSize="8" fontWeight="500" textAnchor="middle">VERIFIED</text>
             </svg>
           </div>
         </div>
@@ -1927,33 +1698,33 @@ function CostSummary() {
       {/* High-Impact Executive KPI Metrics */}
       <div className="kpisGrid">
         <KpiCard
-          icon={ActivityGlassIcon}
+          icon={Activity}
           label="Edge Events Processed"
           value="1,284"
           sub="100% on-device inference"
-          color="#10b981"
+          color="var(--mint)"
         />
         <KpiCard
-          icon={CloudGlassIcon}
+          icon={Cloud}
           label="Cloud Events Stored"
           value="86"
           sub="6.7% selective upload ratio"
-          color="#0284c7"
+          color="var(--sage)"
         />
         <KpiCard
-          icon={DatabaseGlassIcon}
+          icon={Database}
           label="Selective Storage"
           value="124"
           unit="MB"
           sub="vs 1.80 GB continuous stream"
-          color="#8b5cf6"
+          color="var(--sage)"
         />
         <KpiCard
-          icon={DollarSignGlassIcon}
+          icon={CircleDollarSign}
           label="Est. Monthly AWS Cost"
           value="$6.20"
           sub="Saved $36.30 vs continuous"
-          color="#f59e0b"
+          color="var(--warn)"
         />
       </div>
 
@@ -1971,59 +1742,59 @@ function CostSummary() {
           <svg viewBox="0 0 920 220" fill="none" className="costArchSvg">
             {/* Left Source Node: Camera */}
             <g transform="translate(15, 70)">
-              <rect x="0" y="0" width="142" height="80" rx="8" fill="#0f172a" stroke="#1e293b" />
-              <rect x="10" y="14" width="28" height="28" rx="6" fill="#1e293b" />
-              <circle cx="24" cy="28" r="6" fill="#ccff00" />
-              <text x="44" y="26" fill="#f8fafc" fontSize="11" fontWeight="700">CAM-01 Optical</text>
-              <text x="44" y="38" fill="#94a3b8" fontSize="9">1080p @ 30 FPS</text>
-              <rect x="10" y="52" width="122" height="18" rx="4" fill="#1e293b" />
-              <text x="16" y="64" fill="#ccff00" fontSize="9" fontWeight="600">1,284 Vehicles / day</text>
+              <rect x="0" y="0" width="142" height="80" rx="2" fill="var(--ink)" stroke="var(--line-strong)" />
+              <rect x="10" y="14" width="28" height="28" rx="2" fill="var(--ink-3)" />
+              <circle cx="24" cy="28" r="6" fill="var(--mint)" />
+              <text x="44" y="26" fill="var(--paper)" fontSize="11" fontWeight="500">CAM-01 Optical</text>
+              <text x="44" y="38" fill="var(--mute)" fontSize="9">1080p @ 30 FPS</text>
+              <rect x="10" y="52" width="122" height="18" rx="2" fill="var(--ink-3)" />
+              <text x="16" y="64" fill="var(--mint)" fontSize="9" fontWeight="500">1,284 Vehicles / day</text>
             </g>
 
             {/* UPPER PATH: TRADITIONAL CONTINUOUS STREAM */}
             <g transform="translate(170, 20)">
-              <path d="M0 70 C50 70 50 25 100 25 H480" stroke="#ef4444" strokeWidth="2.5" strokeDasharray="6 4" />
-              <polygon points="480,25 473,21 473,29" fill="#ef4444" />
+              <path d="M0 70 C50 70 50 25 100 25 H480" stroke="var(--danger)" strokeWidth="2.5" strokeDasharray="6 4" />
+              <polygon points="480,25 473,21 473,29" fill="var(--danger)" />
               
-              <rect x="210" y="10" width="150" height="24" rx="4" fill="#fef2f2" stroke="#fecaca" />
-              <text x="220" y="26" fill="#b91c1c" fontSize="9" fontWeight="700">Continuous 1.80 GB / day</text>
+              <rect x="210" y="13" width="132" height="24" rx="2" fill="var(--ink-2)" stroke="var(--danger)" />
+              <text x="220" y="28.5" fill="var(--danger)" fontSize="9" fontWeight="500">Continuous 1.80 GB / day</text>
 
               <g transform="translate(490, -5)">
-                <rect x="0" y="0" width="230" height="60" rx="8" fill="#fef2f2" stroke="#fecaca" />
-                <text x="14" y="20" fill="#991b1b" fontSize="11" fontWeight="700">AWS EC2 + S3 Full Bucket</text>
-                <text x="14" y="34" fill="#b91c1c" fontSize="9">Cloud Vision Inference &amp; Streaming</text>
-                <text x="14" y="48" fill="#ef4444" fontSize="12" fontWeight="800">$42.50 / month</text>
-                <rect x="150" y="36" width="68" height="16" rx="4" fill="#fee2e2" />
-                <text x="156" y="47" fill="#b91c1c" fontSize="8" fontWeight="700">HEAVY BILL</text>
+                <rect x="0" y="0" width="230" height="60" rx="2" fill="var(--danger-wash)" stroke="var(--danger)" />
+                <text x="14" y="20" fill="var(--danger)" fontSize="11" fontWeight="500">AWS EC2 + S3 Full Bucket</text>
+                <text x="14" y="34" fill="var(--danger)" fontSize="9">Cloud Vision Inference &amp; Streaming</text>
+                <text x="14" y="48" fill="var(--danger)" fontSize="12" fontWeight="500">$42.50 / month</text>
+                <rect x="158" y="39" width="60" height="16" rx="2" fill="var(--danger-wash)" />
+                <text x="164" y="50" fill="var(--danger)" fontSize="8" fontWeight="500">HEAVY BILL</text>
               </g>
             </g>
 
             {/* LOWER PATH: CAMPUSPEED SELECTIVE EDGE */}
             <g transform="translate(170, 100)">
-              <path d="M0 25 C50 25 50 65 100 65 H220" stroke="#10b981" strokeWidth="2.5" />
-              <polygon points="220,65 213,61 213,69" fill="#10b981" />
+              <path d="M0 25 C50 25 50 65 100 65 H220" stroke="var(--mint)" strokeWidth="2.5" />
+              <polygon points="220,65 213,61 213,69" fill="var(--mint)" />
 
               <g transform="translate(230, 35)">
-                <rect x="0" y="0" width="190" height="60" rx="8" fill="#0f172a" stroke="#10b981" />
-                <text x="12" y="20" fill="#ccff00" fontSize="11" fontWeight="700">Raspberry Pi 4 Edge Inference</text>
-                <text x="12" y="34" fill="#f8fafc" fontSize="9">Local Speed (18ms) + OCR Plate</text>
-                <rect x="12" y="40" width="166" height="15" rx="3" fill="#1e293b" />
-                <text x="18" y="51" fill="#10b981" fontSize="8" fontWeight="700">Compliant Cars Discarded (0 KB)</text>
+                <rect x="0" y="0" width="190" height="60" rx="2" fill="var(--ink)" stroke="var(--mint)" />
+                <text x="12" y="20" fill="var(--mint)" fontSize="11" fontWeight="500">Raspberry Pi 4 Edge Inference</text>
+                <text x="12" y="34" fill="var(--paper)" fontSize="9">Local Speed (18ms) + OCR Plate</text>
+                <rect x="12" y="40" width="166" height="15" rx="2" fill="var(--ink-3)" />
+                <text x="18" y="51" fill="var(--mint)" fontSize="8" fontWeight="500">Compliant Cars Discarded (0 KB)</text>
               </g>
 
-              <path d="M420 65 H480" stroke="#10b981" strokeWidth="2.5" strokeDasharray="4 3" />
-              <polygon points="480,65 473,61 473,69" fill="#10b981" />
+              <path d="M420 65 H480" stroke="var(--mint)" strokeWidth="2.5" strokeDasharray="4 3" />
+              <polygon points="480,65 473,61 473,69" fill="var(--mint)" />
 
-              <rect x="425" y="46" width="50" height="16" rx="3" fill="#ecfdf5" stroke="#a7f3d0" />
-              <text x="430" y="57" fill="#059669" fontSize="8" fontWeight="700">124 MB</text>
+              <rect x="428" y="42" width="44" height="16" rx="2" fill="var(--mint-wash)" stroke="var(--mint)" />
+              <text x="436" y="53" fill="var(--mint)" fontSize="8" fontWeight="500">124 MB</text>
 
               <g transform="translate(490, 35)">
-                <rect x="0" y="0" width="230" height="60" rx="8" fill="#ecfdf5" stroke="#a7f3d0" />
-                <text x="14" y="20" fill="#065f46" fontSize="11" fontWeight="700">AWS IoT Core + S3 Snapshots</text>
-                <text x="14" y="34" fill="#059669" fontSize="9">Only 86 Speeding Evidence Events</text>
-                <text x="14" y="48" fill="#047857" fontSize="12" fontWeight="800">$6.20 / month</text>
-                <rect x="140" y="36" width="78" height="16" rx="4" fill="#d1fae5" />
-                <text x="145" y="47" fill="#065f46" fontSize="8" fontWeight="700">85% SAVINGS</text>
+                <rect x="0" y="0" width="230" height="60" rx="2" fill="var(--mint-wash)" stroke="var(--mint)" />
+                <text x="14" y="20" fill="var(--mint)" fontSize="11" fontWeight="500">AWS IoT Core + S3 Snapshots</text>
+                <text x="14" y="34" fill="var(--mint)" fontSize="9">Only 86 Speeding Evidence Events</text>
+                <text x="14" y="48" fill="var(--mint)" fontSize="12" fontWeight="500">$6.20 / month</text>
+                <rect x="150" y="39" width="68" height="16" rx="2" fill="var(--mint-wash)" />
+                <text x="156" y="50" fill="var(--mint)" fontSize="8" fontWeight="500">85% SAVINGS</text>
               </g>
             </g>
           </svg>
@@ -2132,10 +1903,10 @@ function Analytics() {
   return (
     <div className="analyticsView">
       <div className="kpisGrid">
-        <KpiCard icon={ClockGlassIcon} label="Peak Hour" value="4–5 PM" sub="15 events · Afternoon" color="#0284c7" />
-        <KpiCard icon={UsersGlassIcon} label="Top Violator Group" value="Students" sub="56 total incidents" color="#ef4444" />
-        <KpiCard icon={GaugeGlassIcon} label="Avg. Excess Speed" value="+12.8" unit="km/h" sub="Above 35 km/h limit" color="#f59e0b" />
-        <KpiCard icon={ZapGlassIcon} label="Peak Violation" value="67" unit="km/h" sub="+32 km/h · Main Road" color="#dc2626" />
+        <KpiCard icon={Clock} label="Peak Hour" value="4–5 PM" sub="15 events · Afternoon" color="var(--sage)" />
+        <KpiCard icon={Users} label="Top Violator Group" value="Students" sub="56 total incidents" color="var(--danger)" />
+        <KpiCard icon={Gauge} label="Avg. Excess Speed" value="+12.8" unit="km/h" sub="Above 35 km/h limit" color="var(--warn)" />
+        <KpiCard icon={Zap} label="Peak Violation" value="67" unit="km/h" sub="+32 km/h · Main Road" color="var(--danger)" />
       </div>
 
       {/* Visual Campus Speed Zones & Coverage Schematic */}
@@ -2148,30 +1919,30 @@ function Analytics() {
           <div className="aZoneSvgWrap">
             <svg viewBox="0 0 540 120" fill="none" className="aZoneSvg">
               {/* Campus Roads Topology */}
-              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="#cbd5e1" strokeWidth="18" strokeLinecap="round" />
-              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="#0f172a" strokeWidth="14" strokeLinecap="round" />
-              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="#f8fafc" strokeWidth="1.5" strokeDasharray="8 8" />
+              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="var(--line-strong)" strokeWidth="18" strokeLinecap="round" />
+              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="var(--ink-3)" strokeWidth="14" strokeLinecap="round" />
+              <path d="M30 60 C120 60 160 30 250 30 C340 30 380 90 510 90" stroke="var(--mute)" strokeWidth="1.5" strokeDasharray="8 8" />
 
               {/* Zone 1: Main Gate */}
-              <circle cx="100" cy="55" r="24" fill="#10b981" fillOpacity="0.18" stroke="#10b981" strokeWidth="1.5" />
-              <circle cx="100" cy="55" r="5" fill="#10b981" />
-              <rect x="55" y="85" width="90" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0" />
-              <text x="65" y="98" fill="#0f172a" fontSize="9" fontWeight="700">CAM-01 Gate</text>
-              <text x="65" y="108" fill="#10b981" fontSize="8" fontWeight="600">35 km/h · 86% Ok</text>
+              <circle cx="100" cy="55" r="24" fill="var(--mint)" fillOpacity="0.18" stroke="var(--mint)" strokeWidth="1.5" />
+              <circle cx="100" cy="55" r="5" fill="var(--mint)" />
+              <rect x="55" y="85" width="90" height="28" rx="2" fill="var(--ink-2)" stroke="var(--line-strong)" />
+              <text x="65" y="98" fill="var(--paper)" fontSize="9" fontWeight="500">CAM-01 Gate</text>
+              <text x="65" y="108" fill="var(--mint)" fontSize="8" fontWeight="500">35 km/h · 86% Ok</text>
 
               {/* Zone 2: Faculty Loop */}
-              <circle cx="270" cy="35" r="20" fill="#10b981" fillOpacity="0.15" stroke="#10b981" strokeWidth="1.5" />
-              <circle cx="270" cy="35" r="5" fill="#10b981" />
-              <rect x="225" y="65" width="90" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0" />
-              <text x="235" y="78" fill="#0f172a" fontSize="9" fontWeight="700">CAM-02 FKEKK</text>
-              <text x="235" y="88" fill="#10b981" fontSize="8" fontWeight="600">30 km/h · 94% Ok</text>
+              <circle cx="270" cy="35" r="20" fill="var(--mint)" fillOpacity="0.15" stroke="var(--mint)" strokeWidth="1.5" />
+              <circle cx="270" cy="35" r="5" fill="var(--mint)" />
+              <rect x="225" y="65" width="90" height="28" rx="2" fill="var(--ink-2)" stroke="var(--line-strong)" />
+              <text x="235" y="78" fill="var(--paper)" fontSize="9" fontWeight="500">CAM-02 FKEKK</text>
+              <text x="235" y="88" fill="var(--mint)" fontSize="8" fontWeight="500">30 km/h · 94% Ok</text>
 
               {/* Zone 3: Kolej Kediaman */}
-              <circle cx="440" cy="85" r="18" fill="#10b981" fillOpacity="0.15" stroke="#10b981" strokeWidth="1.5" />
-              <circle cx="440" cy="85" r="5" fill="#10b981" />
-              <rect x="395" y="15" width="90" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0" />
-              <text x="405" y="28" fill="#0f172a" fontSize="9" fontWeight="700">CAM-03 Hostels</text>
-              <text x="405" y="38" fill="#10b981" fontSize="8" fontWeight="600">25 km/h · 98% Ok</text>
+              <circle cx="440" cy="85" r="18" fill="var(--mint)" fillOpacity="0.15" stroke="var(--mint)" strokeWidth="1.5" />
+              <circle cx="440" cy="85" r="5" fill="var(--mint)" />
+              <rect x="395" y="15" width="90" height="28" rx="2" fill="var(--ink-2)" stroke="var(--line-strong)" />
+              <text x="405" y="28" fill="var(--paper)" fontSize="9" fontWeight="500">CAM-03 Hostels</text>
+              <text x="405" y="38" fill="var(--mint)" fontSize="8" fontWeight="500">25 km/h · 98% Ok</text>
             </svg>
           </div>
         </div>
@@ -2184,18 +1955,19 @@ function Analytics() {
           </div>
           <div className="bellSvgWrap">
             <svg viewBox="0 0 320 120" fill="none" className="bellSvg">
+              <defs><GlyphPattern id="bellGlyphs" glyph=":" color="var(--mint)" opacity={0.6} /></defs>
               {/* Speed Bell Curve */}
-              <path d="M20 100 Q80 100 120 70 Q160 15 190 70 Q230 100 300 100" fill="none" stroke="#10b981" strokeWidth="2.5" />
-              <path d="M20 100 Q80 100 120 70 Q160 15 190 70 Q230 100 300 100 L300 105 L20 105 Z" fill="#ecfdf5" fillOpacity="0.85" />
+              <path d="M20 100 Q80 100 120 70 Q160 15 190 70 Q230 100 300 100" fill="none" stroke="var(--mint)" strokeWidth="2.5" />
+              <path d="M20 100 Q80 100 120 70 Q160 15 190 70 Q230 100 300 100 L300 105 L20 105 Z" fill="url(#bellGlyphs)" />
 
               {/* 35 km/h Threshold Line */}
-              <line x1="190" y1="15" x2="190" y2="105" stroke="#ef4444" strokeWidth="2" strokeDasharray="4 3" />
-              <rect x="160" y="8" width="60" height="16" rx="3" fill="#ef4444" />
-              <text x="190" y="19" fill="#ffffff" fontSize="8" fontWeight="800" textAnchor="middle">LIMIT 35</text>
+              <line x1="190" y1="15" x2="190" y2="105" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 3" />
+              <rect x="160" y="8" width="60" height="16" rx="2" fill="var(--danger)" />
+              <text x="190" y="19" fill="var(--ink)" fontSize="8" fontWeight="500" textAnchor="middle">LIMIT 35</text>
 
               {/* Safe Zone vs Violation Zone */}
-              <text x="75" y="85" fill="#15803d" fontSize="9" fontWeight="700">SAFE (93.3%)</text>
-              <text x="210" y="85" fill="#ef4444" fontSize="9" fontWeight="700">VIOLATION (6.7%)</text>
+              <text x="24" y="58" fill="var(--mint)" fontSize="9" fontWeight="500">SAFE (93.3%)</text>
+              <text x="212" y="58" fill="var(--danger)" fontSize="9" fontWeight="500">VIOLATION (6.7%)</text>
             </svg>
           </div>
         </div>
@@ -2207,17 +1979,17 @@ function Analytics() {
           <div className="chartBox">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={speedRanges}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
-                <XAxis dataKey="r" stroke="#71717a" fontSize={11} />
-                <YAxis stroke="#71717a" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
+                <XAxis dataKey="r" stroke="var(--mute)" fontSize={11} />
+                <YAxis stroke="var(--mute)" fontSize={11} />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '6px',
-                    border: '1px solid #e4e4e7',
-                  }}
+                  cursor={{ fill: 'var(--line)' }}
+                  contentStyle={CHART_TOOLTIP}
                 />
-                <Bar dataKey="n" name="Vehicles" fill="#10b981" radius={[6, 6, 0, 0]} />
+                <defs>
+                  <GlyphPattern id="speedBars" glyph="8" color="var(--mint)" />
+                </defs>
+                <Bar dataKey="n" name="Vehicles" fill="url(#speedBars)" stroke="var(--mint)" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -2228,17 +2000,17 @@ function Analytics() {
           <div className="chartBox">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryViol} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e4e4e7" />
-                <XAxis type="number" stroke="#71717a" fontSize={11} />
-                <YAxis dataKey="name" type="category" width={130} stroke="#71717a" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--line)" />
+                <XAxis type="number" stroke="var(--mute)" fontSize={11} />
+                <YAxis dataKey="name" type="category" width={152} stroke="var(--mute)" fontSize={11} />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '6px',
-                    border: '1px solid #e4e4e7',
-                  }}
+                  cursor={{ fill: 'var(--line)' }}
+                  contentStyle={CHART_TOOLTIP}
                 />
-                <Bar dataKey="v" name="Violations" fill="#dc2626" radius={[0, 4, 4, 0]} />
+                <defs>
+                  <GlyphPattern id="categoryBars" glyph="8" color="var(--danger)" />
+                </defs>
+                <Bar dataKey="v" name="Violations" fill="url(#categoryBars)" stroke="var(--danger)" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -2282,10 +2054,10 @@ function SystemHealth() {
       </div>
 
       <div className="kpisGrid">
-        <KpiCard icon={ActivityGlassIcon} label="Pi Uptime" value="6h 42m" sub="Raspberry Pi 4 Model B" color="#10b981" />
-        <KpiCard icon={ServerGlassIcon} label="CPU Load" value="38" unit="%" sub="4 Cores active" color="#0284c7" />
-        <KpiCard icon={DatabaseGlassIcon} label="RAM Usage" value="54" unit="%" sub="2.1 / 4.0 GB" color="#8b5cf6" />
-        <KpiCard icon={ZapGlassIcon} label="Core Temp" value="48" unit="°C" sub="Thermal normal" color="#f59e0b" />
+        <KpiCard icon={Activity} label="Pi Uptime" value="6h 42m" sub="Raspberry Pi 4 Model B" color="var(--mint)" />
+        <KpiCard icon={Server} label="CPU Load" value="38" unit="%" sub="4 Cores active" color="var(--sage)" />
+        <KpiCard icon={Database} label="RAM Usage" value="54" unit="%" sub="2.1 / 4.0 GB" color="var(--sage)" />
+        <KpiCard icon={Zap} label="Core Temp" value="48" unit="°C" sub="Thermal normal" color="var(--warn)" />
       </div>
 
       {/* Visual Hardware Schematic & Pinout Diagram */}
@@ -2300,65 +2072,66 @@ function SystemHealth() {
 
         <div className="hSchematicSvgWrap">
           <svg viewBox="0 0 880 180" fill="none" className="hSchematicSvg">
+            <defs><GlyphPattern id="pcbGlyphs" glyph=":" color="var(--mint)" opacity={0.22} /></defs>
             {/* Raspberry Pi Green PCB Board */}
-            <rect x="20" y="15" width="840" height="150" rx="14" fill="#0f172a" stroke="#1e293b" strokeWidth="2" />
-            <rect x="26" y="21" width="828" height="138" rx="10" fill="#064e3b" fillOpacity="0.35" stroke="#047857" strokeWidth="1" />
+            <rect x="20" y="15" width="840" height="150" rx="2" fill="var(--ink)" stroke="var(--line-strong)" strokeWidth="2" />
+            <rect x="26" y="21" width="828" height="138" rx="2" fill="url(#pcbGlyphs)" stroke="var(--emerald)" strokeWidth="1" />
 
             {/* GPIO 40-Pin Header */}
-            <g transform="translate(60, 30)">
-              <rect x="0" y="0" width="220" height="22" rx="3" fill="#18181b" stroke="#3f3f46" />
+            <g transform="translate(60, 46)">
+              <rect x="0" y="0" width="220" height="22" rx="2" fill="var(--ink)" stroke="var(--line-strong)" />
               {Array.from({ length: 20 }).map((_, i) => (
-                <circle key={i} cx={10 + i * 10.5} cy={7} r="2" fill="#facc15" />
+                <circle key={i} cx={10 + i * 10.5} cy={7} r="2" fill="var(--sage)" />
               ))}
               {Array.from({ length: 20 }).map((_, i) => (
-                <circle key={i} cx={10 + i * 10.5} cy={15} r="2" fill="#facc15" />
+                <circle key={i} cx={10 + i * 10.5} cy={15} r="2" fill="var(--sage)" />
               ))}
-              <text x="0" y="-6" fill="#94a3b8" fontSize="9" fontWeight="600">40-Pin GPIO (Radar Trigger Active)</text>
+              <text x="0" y="-6" fill="var(--mute)" fontSize="9" fontWeight="500">40-Pin GPIO (Radar Trigger Active)</text>
             </g>
 
             {/* Broadcom BCM2711 Quad Core CPU */}
             <g transform="translate(340, 45)">
-              <rect x="0" y="0" width="100" height="80" rx="6" fill="#18181b" stroke="#52525b" strokeWidth="1.5" />
-              <rect x="8" y="8" width="84" height="64" rx="4" fill="#27272a" />
-              <text x="50" y="32" fill="#f8fafc" fontSize="10" fontWeight="800" textAnchor="middle">BROADCOM</text>
-              <text x="50" y="46" fill="#ccff00" fontSize="9" fontWeight="700" textAnchor="middle">BCM2711</text>
-              <text x="50" y="60" fill="#10b981" fontSize="9" fontWeight="600" textAnchor="middle">48°C · 38% Load</text>
+              <rect x="0" y="0" width="100" height="80" rx="2" fill="var(--ink)" stroke="var(--line-strong)" strokeWidth="1.5" />
+              <rect x="8" y="8" width="84" height="64" rx="2" fill="var(--ink-3)" />
+              <text x="50" y="32" fill="var(--paper)" fontSize="10" fontWeight="500" textAnchor="middle">BROADCOM</text>
+              <text x="50" y="46" fill="var(--mint)" fontSize="9" fontWeight="500" textAnchor="middle">BCM2711</text>
+              <text x="50" y="60" fill="var(--mint)" fontSize="9" fontWeight="500" textAnchor="middle">48°C · 38% Load</text>
             </g>
 
             {/* CSI Camera Port (Sony IMX219 Ribbon) */}
             <g transform="translate(480, 50)">
-              <rect x="0" y="0" width="80" height="70" rx="4" fill="#1e293b" stroke="#10b981" />
-              <line x1="10" y1="20" x2="70" y2="20" stroke="#10b981" strokeWidth="3" />
-              <line x1="10" y1="30" x2="70" y2="30" stroke="#10b981" strokeWidth="3" />
-              <line x1="10" y1="40" x2="70" y2="40" stroke="#10b981" strokeWidth="3" />
-              <text x="40" y="58" fill="#10b981" fontSize="9" fontWeight="700" textAnchor="middle">CSI CAMERA</text>
-              <text x="40" y="68" fill="#94a3b8" fontSize="8" textAnchor="middle">IMX219 30 FPS</text>
+              <rect x="0" y="-4" width="80" height="80" rx="2" fill="var(--ink-3)" stroke="var(--mint)" />
+              <line x1="10" y1="20" x2="70" y2="20" stroke="var(--mint)" strokeWidth="3" />
+              <line x1="10" y1="30" x2="70" y2="30" stroke="var(--mint)" strokeWidth="3" />
+              <line x1="10" y1="40" x2="70" y2="40" stroke="var(--mint)" strokeWidth="3" />
+              <text x="40" y="58" fill="var(--mint)" fontSize="9" fontWeight="500" textAnchor="middle">CSI CAMERA</text>
+              <text x="40" y="68" fill="var(--mute)" fontSize="8" textAnchor="middle">IMX219 30 FPS</text>
             </g>
 
             {/* Gigabit Ethernet & Dual USB 3.0 Ports */}
             <g transform="translate(680, 35)">
-              <rect x="0" y="0" width="70" height="45" rx="4" fill="#64748b" stroke="#94a3b8" />
-              <text x="35" y="24" fill="#f8fafc" fontSize="9" fontWeight="700" textAnchor="middle">GbE RJ45</text>
-              <text x="35" y="36" fill="#10b981" fontSize="8" fontWeight="600" textAnchor="middle">24ms Ping</text>
+              <rect x="0" y="0" width="70" height="45" rx="2" fill="var(--ink-3)" stroke="var(--line-strong)" />
+              <text x="35" y="24" fill="var(--paper)" fontSize="9" fontWeight="500" textAnchor="middle">GbE RJ45</text>
+              <text x="35" y="36" fill="var(--mint)" fontSize="8" fontWeight="500" textAnchor="middle">24ms Ping</text>
 
-              <rect x="80" y="0" width="70" height="45" rx="4" fill="#0f172a" stroke="#10b981" />
-              <text x="115" y="24" fill="#ccff00" fontSize="9" fontWeight="700" textAnchor="middle">USB 3.0</text>
-              <text x="115" y="36" fill="#f0fdf4" fontSize="8" textAnchor="middle">Storage Aux</text>
+              <rect x="80" y="0" width="70" height="45" rx="2" fill="var(--ink)" stroke="var(--mint)" />
+              <text x="115" y="24" fill="var(--mint)" fontSize="9" fontWeight="500" textAnchor="middle">USB 3.0</text>
+              <text x="115" y="36" fill="var(--paper)" fontSize="8" textAnchor="middle">Storage Aux</text>
             </g>
 
             {/* MicroSD Slot */}
             <g transform="translate(60, 95)">
-              <rect x="0" y="0" width="110" height="45" rx="4" fill="#18181b" stroke="#334155" />
-              <text x="12" y="20" fill="#f8fafc" fontSize="9" fontWeight="700">MicroSD Storage</text>
-              <text x="12" y="34" fill="#10b981" fontSize="9">14.2 GB / 32 GB Free</text>
+              <rect x="0" y="0" width="110" height="45" rx="2" fill="var(--ink)" stroke="var(--line-strong)" />
+              <text x="12" y="20" fill="var(--paper)" fontSize="9" fontWeight="500">MicroSD Storage</text>
+              <text x="12" y="34" fill="var(--mint)" fontSize="9">14.2 GB / 32 GB Free</text>
             </g>
 
             {/* Status LEDs */}
-            <g transform="translate(200, 110)">
-              <circle cx="10" cy="10" r="4" fill="#ef4444" />
-              <text x="20" y="13" fill="#94a3b8" fontSize="9">PWR (3.3V)</text>
-              <circle cx="90" cy="10" r="4" fill="#10b981" />
-              <text x="100" y="13" fill="#94a3b8" fontSize="9">ACT (IO OK)</text>
+            <g transform="translate(186, 110)">
+              <circle cx="10" cy="10" r="4" fill="var(--danger)" />
+              <text x="20" y="13" fill="var(--mute)" fontSize="9">PWR (3.3V)</text>
+              <circle cx="80" cy="10" r="4" fill="var(--mint)" />
+              <text x="90" y="13" fill="var(--mute)" fontSize="9">ACT (IO OK)</text>
             </g>
           </svg>
         </div>
@@ -2386,42 +2159,43 @@ function SettingsPage() {
 
         <div className="sCalibSvgWrap">
           <svg viewBox="0 0 880 160" fill="none" className="sCalibSvg">
+            <defs><GlyphPattern id="fovGlyphs" glyph=":" color="var(--mint)" opacity={0.6} /></defs>
             {/* Ground Road Surface */}
-            <line x1="40" y1="130" x2="840" y2="130" stroke="#334155" strokeWidth="4" />
-            <line x1="40" y1="130" x2="840" y2="130" stroke="#f8fafc" strokeWidth="2" strokeDasharray="16 16" />
+            <line x1="40" y1="130" x2="840" y2="130" stroke="var(--line-strong)" strokeWidth="4" />
+            <line x1="40" y1="130" x2="840" y2="130" stroke="var(--mute)" strokeWidth="2" strokeDasharray="16 16" />
 
             {/* Camera Mounting Pole */}
-            <line x1="120" y1="130" x2="120" y2="25" stroke="#64748b" strokeWidth="5" />
-            <rect x="110" y="20" width="20" height="15" rx="3" fill="#0f172a" stroke="#10b981" strokeWidth="1.5" />
-            <circle cx="120" cy="27" r="4" fill="#ccff00" />
-            <text x="120" y="12" fill="#15803d" fontSize="10" fontWeight="700" textAnchor="middle">CAM-01 (H: 4.5m)</text>
+            <line x1="120" y1="130" x2="120" y2="25" stroke="var(--slate)" strokeWidth="5" />
+            <rect x="110" y="20" width="20" height="15" rx="2" fill="var(--ink)" stroke="var(--mint)" strokeWidth="1.5" />
+            <circle cx="120" cy="27" r="4" fill="var(--mint)" />
+            <text x="120" y="12" fill="var(--mint)" fontSize="10" fontWeight="500" textAnchor="middle">CAM-01 (H: 4.5m)</text>
 
             {/* FOV Cone & Tilt Angle */}
-            <polygon points="120,27 340,130 680,130" fill="#10b981" fillOpacity="0.09" />
-            <line x1="120" y1="27" x2="340" y2="130" stroke="#10b981" strokeWidth="1.5" strokeDasharray="4 4" />
-            <line x1="120" y1="27" x2="680" y2="130" stroke="#10b981" strokeWidth="1.5" strokeDasharray="4 4" />
+            <polygon points="120,27 340,130 680,130" fill="url(#fovGlyphs)" />
+            <line x1="120" y1="27" x2="340" y2="130" stroke="var(--mint)" strokeWidth="1.5" strokeDasharray="4 4" />
+            <line x1="120" y1="27" x2="680" y2="130" stroke="var(--mint)" strokeWidth="1.5" strokeDasharray="4 4" />
 
             {/* Virtual Speed Trap Baseline at 20m */}
-            <line x1="480" y1="110" x2="480" y2="145" stroke="#ef4444" strokeWidth="2.5" />
-            <rect x="440" y="85" width="80" height="22" rx="4" fill="#ef4444" />
-            <text x="480" y="100" fill="#ffffff" fontSize="9" fontWeight="800" textAnchor="middle">TRIGGER LINE</text>
+            <line x1="480" y1="84" x2="480" y2="137" stroke="var(--danger)" strokeWidth="2.5" />
+            <rect x="440" y="62" width="80" height="22" rx="2" fill="var(--danger)" />
+            <text x="480" y="76.5" fill="var(--ink)" fontSize="9" fontWeight="500" textAnchor="middle">TRIGGER LINE</text>
 
             {/* Distance Markers */}
-            <text x="340" y="148" fill="#64748b" fontSize="9" fontWeight="600" textAnchor="middle">15m Mark</text>
-            <text x="480" y="148" fill="#ef4444" fontSize="9" fontWeight="700" textAnchor="middle">20m (Baseline)</text>
-            <text x="680" y="148" fill="#64748b" fontSize="9" fontWeight="600" textAnchor="middle">35m Mark</text>
+            <text x="340" y="148" fill="var(--mute)" fontSize="9" fontWeight="500" textAnchor="middle">15m Mark</text>
+            <text x="480" y="148" fill="var(--danger)" fontSize="9" fontWeight="500" textAnchor="middle">20m (Baseline)</text>
+            <text x="680" y="148" fill="var(--mute)" fontSize="9" fontWeight="500" textAnchor="middle">35m Mark</text>
 
             {/* Tilt Angle Arc */}
-            <path d="M120 50 A 25 25 0 0 1 142 42" stroke="#f59e0b" strokeWidth="2" fill="none" />
-            <text x="152" y="48" fill="#f59e0b" fontSize="9" fontWeight="700">Tilt: 28°</text>
+            <path d="M120 50 A 25 25 0 0 1 142 42" stroke="var(--warn)" strokeWidth="2" fill="none" />
+            <text x="106" y="56" fill="var(--warn)" fontSize="9" fontWeight="500" textAnchor="end">Tilt: 28°</text>
 
             {/* Target Car in Zone */}
             <g transform="translate(435, 105)">
-              <rect x="0" y="0" width="45" height="22" rx="4" fill="#0f172a" stroke="#10b981" strokeWidth="1" />
-              <rect x="6" y="4" width="16" height="12" rx="2" fill="#1e293b" />
-              <circle cx="10" cy="22" r="3" fill="#000000" />
-              <circle cx="35" cy="22" r="3" fill="#000000" />
-              <circle cx="43" cy="11" r="2" fill="#ccff00" />
+              <rect x="0" y="0" width="45" height="22" rx="2" fill="var(--ink)" stroke="var(--mint)" strokeWidth="1" />
+              <rect x="6" y="4" width="16" height="12" rx="2" fill="var(--ink-3)" />
+              <circle cx="10" cy="22" r="3" fill="var(--ink)" />
+              <circle cx="35" cy="22" r="3" fill="var(--ink)" />
+              <circle cx="43" cy="11" r="2" fill="var(--mint)" />
             </g>
           </svg>
         </div>
@@ -2478,6 +2252,10 @@ function SettingsPage() {
 // MODALS & DETAIL SHEETS
 // --------------------------------------------------------------------------
 function ViolationModal({ item, onClose }) {
+  const evidence = useMemo(
+    () => citationScene({ tag: 'Speeding · 96%', plate: item.plate, zoom: 1.02 }),
+    [item.plate]
+  );
   return (
     <div className="modalBackdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="glassModal">
@@ -2494,13 +2272,12 @@ function ViolationModal({ item, onClose }) {
         <div className="modalBodyGrid">
           <div className="modalEvidenceWrap">
             <div className="evidenceCanvas">
-              <Car size={64} />
-              <div className="detectBox carBounding modalCar">
-                <span className="detectLabel">Speeding · 96%</span>
-              </div>
-              <div className="detectBox plateBounding modalPlate">
-                <span className="detectPlate">{item.plate}</span>
-              </div>
+              <AsciiField
+                scene={evidence}
+                size={6}
+                play="never"
+                label={`Evidence frame: speeding vehicle, plate ${item.plate}, 96% confidence`}
+              />
             </div>
             <div className="evidenceCaption">
               CAM-01 Edge Vision · AWS S3 Stored
@@ -2598,12 +2375,44 @@ function UserDetailModal({ user, onClose }) {
 }
 
 // --------------------------------------------------------------------------
-// LOGIN PAGE (Nature-Inspired Clean Editorial Standard)
-// Clean, uncluttered implementation with all requested red-annotated items removed:
-// 1. Removed avatar stack & badge cluster from left glass card.
-// 2. Fixed right card shape to clean rounded geometry without wavy cutout cutting text.
-// 3. Removed bottom Google SSO row.
+// LOGIN PAGE
+// Left: the detector at work, with today's figures. Right: the sign-in form.
 // --------------------------------------------------------------------------
+const WATCHED = ['speeding', 'plates', 'permits', 'repeat offenders'];
+
+// Types through the things the cameras look for. Static under reduced motion.
+function TypedWord({ words }) {
+  const [text, setText] = useState(words[0]);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let word = 0;
+    let length = words[0].length;
+    let deleting = true;
+    let timer = setTimeout(step, 2600);
+    function step() {
+      if (deleting) {
+        length -= 1;
+        if (length === 0) { deleting = false; word = (word + 1) % words.length; }
+      } else {
+        length += 1;
+        if (length === words[word].length) deleting = true;
+      }
+      setText(words[word].slice(0, length));
+      const full = deleting && length === words[word].length;
+      timer = setTimeout(step, full ? 2600 : deleting ? 45 : 85);
+    }
+    return () => clearTimeout(timer);
+  }, [words]);
+
+  return (
+    <>
+      <span className="srOnly">{words.join(', ')}</span>
+      <span className="typedWord" aria-hidden="true">{text}<i className="cursor" /></span>
+    </>
+  );
+}
+
 function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -2623,188 +2432,66 @@ function LoginPage({ onLogin }) {
 
   return (
     <div className="splitAuthScreen">
-      {/* ================================================================
-          LEFT HALF: 50% Dynamic Tilted Card Showcase & Floating Squircle Chips
-          ================================================================ */}
       <div className="splitShowcaseSide">
-        {/* Brand Row at Top Left (Like Salesai in reference) */}
+        <AsciiField
+          scene={loginCar}
+          size={7}
+          fps={10}
+          className="loginAscii"
+          label="A car rendered in text characters, outlined by the vehicle detector"
+        />
+
         <div className="splitBrandRow">
-          <div className="splitBrandIcon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M12 7V12L15.5 14" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="12" cy="12" r="2.2" fill="#ffffff" />
-            </svg>
-          </div>
-          <span className="splitBrandTitle">CAMPUSPEED</span>
-        </div>
-
-        {/* Tilted Deck Viewport (Bleeding off edges at -13deg) */}
-        <div className="tiltedDeckViewport">
-          <div className="tiltedDeck">
-            {/* Column 1 */}
-            <div className="tiltedCol">
-              {/* Card 1: Stacked Rounded Blocks Chart Card (Matching user reference image) */}
-              <div className="tiltedCard deckChartCard">
-                <div className="deckCardHeaderRow">
-                  <span className="deckCardTag">Speed Telemetry</span>
-                  <MoreVertical size={16} color="#94a3b8" style={{ cursor: 'pointer' }} />
-                </div>
-                <div className="deckValuesTopRow">
-                  <span className="deckSubValue">1,142</span>
-                  <span className="deckMainValue">1,284</span>
-                </div>
-                <div className="deckAlluvialWrapper">
-                  <svg className="alluvialFlowSvg" viewBox="0 0 200 110" preserveAspectRatio="none">
-                    <polygon points="66,54 134,36 134,74 66,82" fill="rgba(16, 185, 129, 0.16)" />
-                    <polygon points="66,87 134,79 134,101 66,105" fill="rgba(252, 211, 77, 0.22)" />
-                  </svg>
-                  <div className="stackedPillarCol">
-                    <div className="stackedBlocksGroup">
-                      <div className="stackedBlock blockGreen1" />
-                      <div className="stackedBlock blockAmber1" />
-                      <div className="stackedBlock blockCoral1" />
-                    </div>
-                    <span className="pillarLabel">AM Peak</span>
-                  </div>
-                  <div className="stackedPillarCol">
-                    <div className="stackedBlocksGroup">
-                      <div className="stackedBlock blockGreen2" />
-                      <div className="stackedBlock blockAmber2" />
-                      <div className="stackedBlock blockCoral2" />
-                    </div>
-                    <span className="pillarLabel">PM Peak</span>
-                  </div>
-                </div>
-                <div className="deckCardPillsRow">
-                  <span className="deckChip"><span className="deckChipDot dotGreen" /> Pass</span>
-                  <span className="deckChip"><span className="deckChipDot dotAmber" /> Warning</span>
-                  <span className="deckChip"><span className="deckChipDot dotCoral" /> Over Limit</span>
-                </div>
-              </div>
-
-              {/* Card 2: Audited Vehicles Card (Matching reference card) */}
-              <div className="tiltedCard deckAuditCard">
-                <div className="deckCardLabelRow">
-                  <div className="deckCardTitleWrap">
-                    <div className="deckIconPill">
-                      <CarGlassIcon size={16} />
-                    </div>
-                    <span className="deckCardTitle">Audited Today</span>
-                  </div>
-                  <MoreVertical size={16} color="#94a3b8" style={{ cursor: 'pointer' }} />
-                </div>
-                <div className="deckAuditNumber">1,284</div>
-                <div className="deckTrendRow">
-                  <span className="deckTrendBadge">
-                    <ArrowUpRight size={13} strokeWidth={2.6} /> 13.6%
-                  </span>
-                  <span className="deckTrendSub">from last month</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Column 2 (Staggered) */}
-            <div className="tiltedCol" style={{ marginTop: '-48px' }}>
-              {/* Card 3: Status Tags Card (Top Right) */}
-              <div className="tiltedCard deckPillsCard">
-                <div className="deckTopPillsWrap">
-                  <span className="deckPillTag">
-                    <span className="deckChipDot dotGreen" /> CAM-01 Active
-                  </span>
-                  <span className="deckPillTag">
-                    <span className="deckChipDot dotAmber" /> AWS IoT Core
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 4: Compliance Metric Card */}
-              <div className="tiltedCard deckMetricCard">
-                <div className="deckCardLabelRow">
-                  <div className="deckCardTitleWrap">
-                    <div className="deckIconPill" style={{ background: 'rgba(2, 132, 199, 0.12)', color: '#0284c7' }}>
-                      <ShieldAlertGlassIcon size={16} />
-                    </div>
-                    <span className="deckCardTitle">Compliance Rate</span>
-                  </div>
-                  <MoreVertical size={16} color="#94a3b8" style={{ cursor: 'pointer' }} />
-                </div>
-                <div className="deckAuditNumber">93.3%</div>
-                <div className="deckTrendRow">
-                  <span className="deckTrendBadge" style={{ background: 'rgba(2, 132, 199, 0.12)', color: '#0284c7' }}>
-                    <ArrowUpRight size={13} strokeWidth={2.6} /> 5.4%
-                  </span>
-                  <span className="deckTrendSub">vs last week</span>
-                </div>
-              </div>
-
-              {/* Card 5: Real-time Telemetry & Latency (Matching Impressions card) */}
-              <div className="tiltedCard deckMetricCard">
-                <div className="deckCardLabelRow">
-                  <div className="deckCardTitleWrap">
-                    <div className="deckIconPill" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7c3aed' }}>
-                      <ZapGlassIcon size={16} />
-                    </div>
-                    <span className="deckCardTitle">Edge Latency</span>
-                  </div>
-                  <MoreVertical size={16} color="#94a3b8" style={{ cursor: 'pointer' }} />
-                </div>
-                <div className="deckAuditNumber">0.02s</div>
-                <div className="deckTrendRow">
-                  <span className="deckTrendBadge">
-                    <ArrowUpRight size={13} strokeWidth={2.6} /> 6.2%
-                  </span>
-                  <span className="deckTrendSub">30 FPS · Sony IMX219</span>
-                </div>
-              </div>
-
-              {/* Card 6: Registered Fleet (Matching New Users card) */}
-              <div className="tiltedCard deckMetricCard">
-                <div className="deckCardLabelRow">
-                  <div className="deckCardTitleWrap">
-                    <div className="deckIconPill" style={{ background: 'rgba(249, 115, 22, 0.12)', color: '#f97316' }}>
-                      <UsersGlassIcon size={16} />
-                    </div>
-                    <span className="deckCardTitle">New Passes</span>
-                  </div>
-                  <MoreVertical size={16} color="#94a3b8" style={{ cursor: 'pointer' }} />
-                </div>
-                <div className="deckAuditNumber">218</div>
-                <div className="deckTrendRow">
-                  <span className="deckTrendBadge" style={{ background: 'rgba(249, 115, 22, 0.12)', color: '#ea580c' }}>
-                    <ArrowUpRight size={13} strokeWidth={2.6} /> 8.2%
-                  </span>
-                  <span className="deckTrendSub">Campus Permits</span>
-                </div>
-              </div>
-            </div>
+          <b className="wordmark lg">CAMPU<span>SPEED</span><i aria-hidden="true" /></b>
+          <div className="loginStatus">
+            <span className="deckPillTag"><span className="deckChipDot dotGreen" /> CAM-01 Active</span>
+            <span className="deckPillTag"><span className="deckChipDot dotAmber" /> AWS IoT Core</span>
           </div>
         </div>
 
-        {/* Floating 3D Squircle Chips (Directly matching Amazon & Shopify chips in reference) */}
-        {/* HERO CHIP 1: Center AWS Squircle Chip (like Amazon 'a' chip) */}
-        <div className="floatingSquircleChip chipAwsCenter" title="Amazon Web Services IoT Architecture">
-          <img src={awsBrandDarkSvg} alt="AWS" className="squircleLogoImg" />
-        </div>
+        <p className="loginHeadline">
+          Campus roads,<br />watched for<br /><TypedWord words={WATCHED} />
+        </p>
 
-        {/* HERO CHIP 2: Bottom Raspberry Pi Squircle Chip (like Shopify bag chip) */}
-        <div className="floatingSquircleChip chipRaspberryBottom" title="Raspberry Pi 4 Edge Gateway">
-          <img src={raspberryPiSvg} alt="Raspberry Pi" className="squircleRpiImg" />
+        <div className="loginFigures">
+          <div className="loginCell telemetryCell">
+            <span className="loginCellLabel">Speed Telemetry</span>
+            <div className="loginPeaks">
+              <div className="loginPeak">
+                <span className="pillarLabel">AM Peak</span>
+                <b>1,142</b>
+                <div className="peakBar" aria-hidden="true">
+                  <i className="pass" style={{ width: '54%' }} /><i className="warning" style={{ width: '20%' }} /><i className="over" style={{ width: '15%' }} />
+                </div>
+              </div>
+              <div className="loginPeak">
+                <span className="pillarLabel">PM Peak</span>
+                <b>1,284</b>
+                <div className="peakBar" aria-hidden="true">
+                  <i className="pass" style={{ width: '60%' }} /><i className="warning" style={{ width: '22%' }} /><i className="over" style={{ width: '18%' }} />
+                </div>
+              </div>
+            </div>
+            <div className="deckCardPillsRow">
+              <span className="deckChip"><span className="deckChipDot dotGreen" /> Pass</span>
+              <span className="deckChip"><span className="deckChipDot dotAmber" /> Warning</span>
+              <span className="deckChip"><span className="deckChipDot dotCoral" /> Over Limit</span>
+            </div>
+          </div>
+          <LoginFigure label="Audited Today" value="1,284" change="13.6%" note="from last month" />
+          <LoginFigure label="Compliance Rate" value="93.3%" change="5.4%" note="vs last week" />
+          <LoginFigure label="Edge Latency" value="0.02s" change="6.2%" note="30 FPS · Sony IMX219" />
+          <LoginFigure label="New Passes" value="218" change="8.2%" note="Campus Permits" />
         </div>
-
-        <div /> {/* bottom spacer */}
       </div>
 
-      {/* ================================================================
-          RIGHT HALF: 50% Clean White Auth Panel (Matching reference right side)
-          ================================================================ */}
       <div className="splitAuthPanel">
         <div className="splitAuthBox">
           <h1 className="splitAuthTitle">Sign in to CAMPUSPEED</h1>
 
           <form onSubmit={submit}>
             {error && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '10px 14px', marginBottom: '16px', color: '#b91c1c', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="authError" role="alert">
                 <AlertTriangle size={15} />
                 <span>{error}</span>
               </div>
@@ -2812,10 +2499,12 @@ function LoginPage({ onLogin }) {
 
             <div className="splitInputGroup">
               <div className="splitField">
+                <label className="splitLabel" htmlFor="auth-email">Email</label>
                 <input
+                  id="auth-email"
                   type="email"
                   className="splitInput"
-                  placeholder="Email"
+                  placeholder="security@utem.edu.my"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="username"
@@ -2823,10 +2512,11 @@ function LoginPage({ onLogin }) {
               </div>
 
               <div className="splitField">
+                <label className="splitLabel" htmlFor="auth-password">Password</label>
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   className="splitInput"
-                  placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
@@ -2857,14 +2547,19 @@ function LoginPage({ onLogin }) {
             </div>
 
             <button type="submit" className="splitSubmitBtn">
-              Sign in
+              <span>Sign in</span>
+              <span className="btnSquare"><ArrowUpRight size={14} strokeWidth={2.2} /></span>
             </button>
           </form>
 
           {/* Trust Footer */}
           <div className="splitTrustBadge">
-            <ShieldCheck size={13} color="#10b981" />
+            <ShieldCheck size={15} strokeWidth={1.6} />
             <span>Amazon Cognito &amp; AWS IoT Core Encrypted</span>
+            <div className="authLogos">
+              <img src={awsBrandSvg} alt="AWS" title="Amazon Web Services IoT Architecture" className="authAws" />
+              <img src={raspberryPiSvg} alt="Raspberry Pi" title="Raspberry Pi 4 Edge Gateway" className="authRpi" />
+            </div>
           </div>
         </div>
       </div>
@@ -2873,9 +2568,36 @@ function LoginPage({ onLogin }) {
 }
 
 // --------------------------------------------------------------------------
-// REUSABLE MICRO-COMPONENTS (shadcn/ui Standard)
+// REUSABLE MICRO-COMPONENTS
 // --------------------------------------------------------------------------
-function KpiCard({ icon: Icon, label, value, unit, sub, color = '#10b981' }) {
+function LoginFigure({ label, value, change, note }) {
+  return (
+    <div className="loginCell">
+      <span className="loginCellLabel">{label}</span>
+      <b className="loginCellValue">{value}</b>
+      <span className="loginCellNote"><b><ArrowUpRight size={13} strokeWidth={2} />{change}</b> {note}</span>
+    </div>
+  );
+}
+
+const CHART_TOOLTIP = {
+  backgroundColor: 'var(--ink-3)',
+  borderRadius: '2px',
+  border: '1px solid var(--line-strong)',
+  color: 'var(--paper)',
+  fontSize: '13px',
+};
+
+// Chart fills made of characters, so charts share the ASCII texture.
+function GlyphPattern({ id, glyph, color, opacity = 0.85 }) {
+  return (
+    <pattern id={id} width="6" height="9" patternUnits="userSpaceOnUse">
+      <text x="0" y="8" fill={color} fillOpacity={opacity} fontSize="9" fontFamily="DM Mono, monospace">{glyph}</text>
+    </pattern>
+  );
+}
+
+function KpiCard({ icon: Icon, label, value, unit, sub, color = 'var(--mint)' }) {
   return (
     <div className="kpiCard">
       <div className="kpiCardHeader">

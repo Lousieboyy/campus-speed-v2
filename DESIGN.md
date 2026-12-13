@@ -10,19 +10,19 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
 - **Audience**: Campus Security Officers, Transport Management, Campus Administrators
 - **Market and locale**: Malaysia, ms-MY / en-MY, km/h
 - **Why choose it**: Replaces expensive cloud bandwidth streaming with local Raspberry Pi edge computer vision and selective AWS IoT cloud storage.
-- **Taste references**: Modern Telemetry & Edge Vision Dashboard (Crisp slate #f8fafc canvas, deep obsidian navy #0f172a, electric sky-blue #0284c7, cool emerald #10b981 accents, high-craft cubic-bezier transitions) with zero AI-slop tropes.
+- **Taste references**: hyve.systems (ink ground, emerald, DM Sans with DM Mono, ASCII glyph fields, block cursors, chamfered emerald panels). Supplied by the user on 13 Dec 2026.
 - **What people do in it**: 1) Monitor live video camera feeds and edge speed telemetry; 2) Review speeding violations and incident evidence; 3) Audit vehicle history and cloud cost savings; 4) Inspect step-by-step edge vision pipeline.
 - **Numbers that may be shown**: Campus speed limit 35 km/h, max 10 records per page view, edge latency ~0.02s, AWS IoT bandwidth saved 93.3%.
-- **Brand and design system**: Modern high-tech telemetry tokens, 4px/6px/10px/14px radius system, Lucide icons (16px standard).
-- **Components**: Sidebar with Hardware Node Card, Topbar with Search & Status Chips, FilkoHeroBanner with 3 Staggered Cards, PipelineStepper, IncidentList, MetricChart, AuditModal.
+- **Brand and design system**: ASCII signal theme, tokens in `src/styles.css`, 2px/4px radius, Lucide outline icons.
+- **Components**: Sidebar with block-cursor active state, Topbar, AsciiField canvas, hero with three joined cells, PipelineStepper, IncidentList, glyph-filled charts and meters, dialogs.
 - **Product docs**: paths RYUX reads for product facts: README.md, AGENTS.md
 - **Evidence sources**: Live DOM inspection, Playwright test captures, user feedback screenshots.
 - **Constraints**: Raspberry Pi edge computing vision, selective cloud storage to AWS IoT Core, strictly 10 entries per table view, max speed 35 km/h.
 - **Design intent**: Deliver crisp, authoritative, modern campus road safety telemetry with punchy typography and refined non-slop animations.
 - **UX direction**: Clear, high-contrast traffic oversight, dense data tables with capped rows, live HUD telemetry, immediate review workflows.
-- **UI direction**: Crisp slate canvas (#f8fafc), deep obsidian navy text (#0f172a), electric sky-blue (#0284c7) and emerald (#10b981) accents, 3 cohesive hero cards, connected pipeline stepper.
+- **UI direction**: Whatever the camera sees is drawn in characters; everything around it stays quiet. Ink ground, paper text, one emerald, hairline cells instead of floating cards.
 - **Voice and tone**: Authoritative, operational, concise, safety-oriented.
-- **Motion direction**: Subtle 150-350ms cubic-bezier transitions (staggered card fade-in, smooth hover lifts, reticle pulse, progress fill), respecting prefers-reduced-motion.
+- **Motion direction**: The main ASCII scene of each view animates; card art runs only on hover or focus; 150-200ms state transitions; fully static under prefers-reduced-motion.
 <!-- ryux-context:end -->
 
 ---
@@ -37,35 +37,30 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
 > 5. **Anthropic Frontend Design** (`anthropics/skills` — Subject-Matter Grounding)
 
 ## 1. Principles & Design Intent
-* **Modern Telemetry & Edge Vision:** Crisp, authoritative high-tech aesthetic: clean cool slate canvas (`#f8fafc`), pure white card surfaces, hairline slate borders (`#e2e8f0`), deep obsidian navy typography (`#0f172a`), with electric sky-cyan (`#0284c7`), mint emerald (`#10b981`), and alert crimson (`#e11d48`) accents.
-* **Hero Architecture with 3 Staggered Cards:** Features an editorial headline banner with 3 interactive telemetry cards (`01 Edge Radar`, `02 Speed Limit 35`, `03 Cloud IoT`) offering direct visual navigation and tactile hover states.
-* **Connected Pipeline Stepper:** Directly maps the 5 edge vision stages with an animated progress bar, vertical hairline line connectors, and hover micro-interactions.
-* **High-Craft, Non-Slop Animation:** Tasteful, purposeful motion:
-  * Snappy cubic-bezier curves (`cubic-bezier(0.16, 1, 0.3, 1)`) for card hover lift (`translateY(-4px)`).
-  * Smooth progress bar filling on mount.
-  * Concentric wireframe reticle pulse.
-  * Full respect for `prefers-reduced-motion: reduce`.
+* **The camera draws in characters.** Anything CAM-01 sees (vehicles, the road, the campus) is rendered live as ASCII by `src/ascii`. Pictures are always full scenes, edge to edge, never an object on blank ink.
+* **Data uses the same texture.** Meters are runs of `|` over `:`; chart fills are glyph patterns.
+* **One emerald.** It marks the brand, the current location (block cursor) and the primary action. Coral means over the limit, amber means caution. Nothing else is coloured, except the AWS service icons.
+* **Sans speaks, mono measures.** DM Sans for language, DM Mono for numbers, plates and camera output.
+* **Cells, not cards.** Related figures share one ruled frame. The chamfered emerald plate appears once per surface: login form and Cost Summary.
 
 ---
 
-## 2. Design System Tokens (Modern Telemetry Standard)
+## 2. Design System Tokens
 
-### Color Palette
 | Token | Value | Role |
 | :--- | :--- | :--- |
-| `--bg-page` | `#f8fafc` | Crisp slate canvas background |
-| `--bg-card` | `#ffffff` | Pure white card surfaces, panels, tables |
-| `--bg-hero` | `#f1f5f9` | Soft slate hero container backdrop |
-| `--bg-subtle` | `#f8fafc` | Insets, segmented tab tracks, timeline icon backgrounds |
-| `--bg-hover` | `#f1f5f9` | Hover state background |
-| `--text-primary` | `#0f172a` | Deep obsidian titles, table rows, crisp high-contrast body text |
-| `--text-muted` | `#64748b` | Subheadings, table headers, labels, captions |
-| `--border-color` | `#e2e8f0` | Hairline borders for cards, modals, tables |
-| `--border-subtle` | `#f1f5f9` | Light separators, table divider lines |
-| `--color-accent` | `#0284c7` | Electric sky-cyan for brand moments, active tabs, primary telemetry |
-| `--color-success` | `#10b981` | Cool mint emerald for 100% operational status, compliance metrics |
-| `--color-danger` | `#ef4444` | Crimson for speeding violations, alert badges |
-| `--color-warning` | `#f59e0b` | Warm amber for repeat warnings, cautionary telemetry |
+| `--ink` | `#171a1f` | Page ground |
+| `--ink-2` / `--ink-3` | `#1c2026` / `#252a31` | Panels / hover, menus, active nav |
+| `--paper` | `#f6faf9` | Primary text, selected segments |
+| `--mute` / `--slate` | `#a6b3bc` / `#7b8a95` | Secondary text / placeholders, group labels |
+| `--emerald` | `#018d6b` | Shapes only: cursors, icon squares |
+| `--emerald-fill` | `#017f60` | Filled surfaces carrying white text |
+| `--mint` | `#2fb892` | Emerald as text on ink |
+| `--sage` | `#76b4a5` | Wordmark, quiet technical labels |
+| `--danger` / `--warn` | `#ff7a6b` / `#e5b65c` | Over limit / caution |
+| `--line` / `--line-strong` | `rgba(196,206,214,.13)` / `.3` | Hairlines / control outlines |
+
+Canvas scenes read these tokens at mount, so changing `:root` recolours the ASCII too.
 
 ---
 
@@ -152,3 +147,23 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
      - 0 Unicode emojis verified across all files.
      - Verified live in browser at `1440x900` ([login_clean_no_demo.png](file:///C:/Users/User/.gemini/antigravity/brain/6b8b05df-b580-4cbb-b764-1ffab902ca33/login_clean_no_demo.png)).
 * **Why:** Eliminates development/demo scaffolding to deliver an uncluttered, production-grade credential login form.
+
+### ADR-22: ASCII Signal Theme
+* **Decision:** Replaced the slate/white console and the emerald ribbon login with one dark ASCII theme, following the user's hyve.systems reference. Supersedes the visual parts of ADR-14 to ADR-20; features, data and copy are unchanged.
+  1. `src/ascii/` holds the renderer (`engine.js`), the React canvas (`AsciiField.jsx`) and the scenes (`scenes.js`): a ray-marched car, the CAM-01 road view, the UTeM main gate at night and three small card scenes. Detection boxes are computed from the rendered glyphs.
+  2. `src/styles.css` was rewritten from tokens. `src/split-auth.css` was folded into it.
+  3. The tilted login deck became a ruled figure grid with the same numbers; email and password gained visible labels.
+  4. Duotone glass icons were replaced by Lucide outlines.
+* **Verification:** text, buttons and inputs on every page compared against the previous version; HTML text contrast at least 4.5:1 (3:1 for large text); no horizontal overflow from 390 to 1920px.
+
+### ADR-23: UTeM Main Gate at Night, in HD ASCII
+* **Decision:** The hero is a full-bleed night view of the main gate, where CAM-01 stands. It replaces the aerial photo, which read as noise at character size. The scene is painted from scratch in `src/ascii/gateNight.js`; no photograph is shipped.
+* **HD renderer (`src/ascii/hd.js`):** 6px glyphs, a 22-step ramp, colour and a tinted backing per cell, and line glyphs on strong edges. Only changed cells are repainted.
+* **Live parts:** cars with speed readings, the LED board (`messages` in `src/App.jsx`), stars and a sheen on the upper disc. Values are sample data until the backend is connected.
+* **Legibility:** the scene dims itself behind the headline and buttons; the caption has its own backing.
+
+### ADR-24: Every ASCII Picture Uses the HD Renderer
+* **Decision:** The login car, CAM-01 view, incident card, evidence dialog and the three Overview cards now render through `hd.js` as filled night scenes, matching the gate. The flat single-colour renderer is gone.
+* **How:** vehicles, road, trees, sky and lamps are ray marched in `src/ascii/scenes.js`; the 35 km/h sign and the cloud mast are painted. Offending cars are red, others silver.
+* **Text over pictures:** each scene dims itself under its copy (`shade`), so type never needs a box.
+* The UTeM name board on the gate was removed at the user's request.
