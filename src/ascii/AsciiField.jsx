@@ -19,7 +19,7 @@ export default function AsciiField({ scene, size = 11, leading = 1.05, fps = 14,
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d');
-    const palette = readPalette(canvas);
+    let palette = readPalette(canvas);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const trigger = play === 'hover' ? canvas.closest('button') : null;
     const pointer = { x: 0, y: 0 };
@@ -87,6 +87,9 @@ export default function AsciiField({ scene, size = 11, leading = 1.05, fps = 14,
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
 
+    // Repaint for the other theme, including scenes that are paused or off screen.
+    const themeWatch = new MutationObserver(() => { palette = readPalette(canvas); redraw(); });
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const ro = new ResizeObserver(redraw);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
@@ -106,6 +109,7 @@ export default function AsciiField({ scene, size = 11, leading = 1.05, fps = 14,
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      themeWatch.disconnect();
       io.disconnect();
       still.removeEventListener('change', sync);
       trigger?.removeEventListener('pointerenter', onEnter);

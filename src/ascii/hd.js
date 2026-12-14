@@ -2,10 +2,13 @@
 // Every cell gets a glyph for its density, a colour for its brightness, and a faint
 // tinted backing, so a small character grid still carries a full tonal picture.
 // Only cells that changed since the last frame are repainted.
+// By day the logic flips: the backing is light and the glyph is the darker ink on it.
+import { theme } from './engine';
 
 const RAMP = " .'`:,-~=+\"|iloxpdb8#@";
 const EDGES = ['|', '/', '-', '\\'];
 const EXPOSURE = 1.32;
+const PAGE = [246, 250, 249]; // the light theme's ground, which day pictures fade into
 const SX = 2; // source samples across a cell
 const SY = 3; // and down
 
@@ -16,7 +19,7 @@ export function createHdRenderer() {
   let lum; let prev; let rgb;
 
   const resize = (grid, dpr) => {
-    const next = [grid.cols, grid.rows, grid.w, grid.h, dpr].join();
+    const next = [grid.cols, grid.rows, grid.w, grid.h, dpr, theme.day].join();
     if (next === key) return false;
     key = next;
     source = document.createElement('canvas');
@@ -37,6 +40,10 @@ export function createHdRenderer() {
   // Fills the cell colours from a 2D painting. `paintSource` draws in CSS pixels.
   const sample = (grid, paintSource, shade) => {
     const { cols, rows, cw, ch } = grid;
+    // The grid overhangs the canvas slightly; start from the page so that rim is never black by day.
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.fillStyle = theme.day ? `rgb(${PAGE})` : 'rgb(0,0,0)';
+    sctx.fillRect(0, 0, source.width, source.height);
     sctx.setTransform(SX / cw, 0, 0, SY / ch, 0, 0);
     paintSource(sctx);
     const px = sctx.getImageData(0, 0, source.width, source.height).data;
@@ -49,7 +56,14 @@ export function createHdRenderer() {
           for (let k = 0; k < SX; k++, i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
         }
         const k = y * cols + x;
-        const f = (shade(x / cols, y / rows) * EXPOSURE) / (SX * SY);
+        const keep = shade(x / cols, y / rows);
+        if (theme.day) {
+          rgb[k * 3] = PAGE[0] + (r / (SX * SY) - PAGE[0]) * keep;
+          rgb[k * 3 + 1] = PAGE[1] + (g / (SX * SY) - PAGE[1]) * keep;
+          rgb[k * 3 + 2] = PAGE[2] + (b / (SX * SY) - PAGE[2]) * keep;
+          continue;
+        }
+        const f = (keep * EXPOSURE) / (SX * SY);
         rgb[k * 3] = r * f;
         rgb[k * 3 + 1] = g * f;
         rgb[k * 3 + 2] = b * f;
@@ -71,7 +85,8 @@ export function createHdRenderer() {
       for (let x = 0; x < cols; x++) {
         const k = y * cols + x;
         const l = lum[k];
-        let glyph = Math.min(last, Math.floor(Math.pow(l, 0.62) * last + 0.2));
+        const ink = theme.day ? Math.pow(1 - l, 0.8) : Math.pow(l, 0.62);
+        let glyph = Math.min(last, Math.floor(ink * last + 0.2));
 
         // Strong local contrast: draw the edge itself instead of its density.
         if (x > 0 && y > 0 && x < cols - 1 && y < rows - 1) {
@@ -81,6 +96,23 @@ export function createHdRenderer() {
             const turn = Math.round((Math.atan2(gy, gx) / Math.PI) * 4 + 8) % 4;
             glyph = 100 + turn;
           }
+        }
+
+        if (theme.day) {
+          const r = Math.min(31, Math.round(rgb[k * 3] / 8));
+          const g = Math.min(31, Math.round(rgb[k * 3 + 1] / 8));
+          const b = Math.min(31, Math.round(rgb[k * 3 + 2] / 8));
+          const id = (glyph << 15) | (r << 10) | (g << 5) | b;
+          if (id === prev[k]) continue;
+          prev[k] = id;
+          out.fillStyle = `rgb(${r * 5.9 + 64 | 0},${g * 5.9 + 66 | 0},${b * 5.9 + 66 | 0})`;
+          out.fillRect(x * cw, y * ch, cw + 0.4, ch + 0.4);
+          const char = glyph >= 100 ? EDGES[glyph - 100] : RAMP[glyph];
+          if (char !== ' ') {
+            out.fillStyle = `rgb(${r * 4.1 | 0},${g * 4.5 | 0},${b * 4.4 | 0})`;
+            out.fillText(char, x * cw, (y + 0.5) * ch);
+          }
+          continue;
         }
 
         const peak = Math.max(rgb[k * 3], rgb[k * 3 + 1], rgb[k * 3 + 2], 1);

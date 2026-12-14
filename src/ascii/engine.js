@@ -1,7 +1,12 @@
 // Shared helpers for the ASCII scenes: theme colours and the detector overlay.
 
-// Canvas cannot read CSS variables, so the theme tokens are resolved once per mount.
+// Shared by every scene: pictures are painted for night or for day.
+export const theme = { day: false };
+export const pick = (day, night) => (theme.day ? day : night);
+
+// Canvas cannot read CSS variables, so the tokens are resolved on mount and on theme change.
 export function readPalette(el) {
+  theme.day = document.documentElement.dataset.theme === 'light';
   const css = getComputedStyle(el);
   const v = (name) => css.getPropertyValue(name).trim();
   return { ink: v('--ink'), paper: v('--paper'), mint: v('--mint'), danger: v('--danger') };

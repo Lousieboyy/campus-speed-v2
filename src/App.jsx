@@ -3,8 +3,8 @@ import {
   Activity, AlertTriangle, ArrowDown, ArrowDownRight, ArrowUpRight, BarChart3, Bell,
   Calendar, Camera, Car, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, CircleUser,
   Clock, Cloud, Database, Eye, EyeOff, Filter, Gauge, Image as ImageIcon, Info, LayoutDashboard, Lock,
-  LogIn, LogOut, Mail, Menu, MoreVertical, Pause, Play, Search, Server, Settings, ShieldAlert,
-  ShieldCheck, Smartphone, Sparkles, UserCheck, Users, Wifi, X, Zap
+  LogIn, LogOut, Mail, Menu, Moon, MoreVertical, Pause, Play, Search, Server, Settings, ShieldAlert,
+  ShieldCheck, Smartphone, Sparkles, Sun, UserCheck, Users, Wifi, X, Zap
 } from 'lucide-react';
 
 import awsIotCoreSvg from './assets/aws/aws-iot-core.svg';
@@ -367,7 +367,31 @@ const systemItems = [
   { name: 'Amazon CloudWatch', status: 'Active Metrics Stream', svg: awsCloudWatchSvg },
 ];
 
+// Dark is the default. The choice lives on <html data-theme>, which the CSS tokens and
+// the ASCII scenes both read, and is remembered on this device.
+function useTheme() {
+  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6faf9' : '#171a1f');
+    try { localStorage.setItem('campuspeed-theme', theme); } catch { /* private mode: lasts for this visit */ }
+  }, [theme]);
+
+  return [theme, () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))];
+}
+
+function ThemeToggle({ theme, onToggle }) {
+  const label = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+  return (
+    <button type="button" className="iconBtn themeToggle" onClick={onToggle} aria-label={label} title={label}>
+      {theme === 'light' ? <Moon size={17} strokeWidth={1.75} /> : <Sun size={17} strokeWidth={1.75} />}
+    </button>
+  );
+}
+
 function App() {
+  const [theme, toggleTheme] = useTheme();
   const [page, setPage] = useState('Overview');
   const [sidebarOpen, setSidebarOpen] = useState(false); // Mobile drawer
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false); // Desktop compact
@@ -392,7 +416,7 @@ function App() {
   };
 
   if (!authenticated) {
-    return <LoginPage onLogin={handleLogin} />;
+    return <LoginPage onLogin={handleLogin} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   const navigateTo = (dest) => {
@@ -526,6 +550,7 @@ function App() {
               <span className="livePillDot" />
               <span>CAM-01 Online</span>
             </div>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <div className="topUserProfile">
               <div className="topAvatar">CS</div>
               <div className="topUserInfo">
@@ -599,7 +624,7 @@ function Overview({ setPage, setSelected }) {
             size={6}
             fps={12}
             className="heroGate"
-            label="The UTeM main gate at night, drawn in text characters: cars pass under the canopies while CAM-01 reads their speed, and the LED board cycles through today's figures"
+            label="The UTeM main gate, drawn in text characters: cars pass under the canopies while CAM-01 reads their speed, and the LED board cycles through today's figures"
           />
           <div className="filkoHeroContent">
             <h2 className="filkoHeroTitle">
@@ -2413,7 +2438,7 @@ function TypedWord({ words }) {
   );
 }
 
-function LoginPage({ onLogin }) {
+function LoginPage({ onLogin, theme, onToggleTheme }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -2446,6 +2471,7 @@ function LoginPage({ onLogin }) {
           <div className="loginStatus">
             <span className="deckPillTag"><span className="deckChipDot dotGreen" /> CAM-01 Active</span>
             <span className="deckPillTag"><span className="deckChipDot dotAmber" /> AWS IoT Core</span>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
         </div>
 

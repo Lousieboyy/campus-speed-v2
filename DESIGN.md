@@ -60,7 +60,9 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
 | `--danger` / `--warn` | `#ff7a6b` / `#e5b65c` | Over limit / caution |
 | `--line` / `--line-strong` | `rgba(196,206,214,.13)` / `.3` | Hairlines / control outlines |
 
-Canvas scenes read these tokens at mount, so changing `:root` recolours the ASCII too.
+The table lists the dark values. `:root[data-theme='light']` redefines the same names with their roles kept: `--ink` is always the ground and `--paper` always the text on it. Never hard-code a colour in a component; white text belongs only on `--emerald-fill`.
+
+Detector boxes on the canvas read these tokens on mount and on every theme change.
 
 ---
 
@@ -167,3 +169,9 @@ Canvas scenes read these tokens at mount, so changing `:root` recolours the ASCI
 * **How:** vehicles, road, trees, sky and lamps are ray marched in `src/ascii/scenes.js`; the 35 km/h sign and the cloud mast are painted. Offending cars are red, others silver.
 * **Text over pictures:** each scene dims itself under its copy (`shade`), so type never needs a box.
 * The UTeM name board on the gate was removed at the user's request.
+
+### ADR-25: Working Dark and Light Modes
+* **Decision:** A sun/moon button in the topbar and on the login page switches `<html data-theme>`. Dark is the default; the choice is stored in `localStorage` as `campuspeed-theme` and applied by an inline script in `index.html` before first paint, so it never flashes.
+* **ASCII scenes have a day version.** Light mode is the same gate, road and cars in daylight, not a pale filter. Scenes choose colours with `pick(day, night)`; `hd.js` draws dark glyphs on a light backing by day. A `MutationObserver` in `AsciiField` repaints every canvas when the theme changes.
+* **Fixed in both themes:** the emerald panels, the LED board and the 35 km/h sign.
+* **Verification:** text contrast at least 4.5:1 (3:1 for large text) on every page, dialog and filter state in both themes.

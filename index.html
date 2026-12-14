@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#171a1f" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23171a1f'/%3E%3Crect x='5' y='3' width='6' height='10' rx='1' fill='%23018d6b'/%3E%3C/svg%3E" />
+    <script>
+      // Applied before the first paint so the saved theme never flashes.
+      try {
+        if (localStorage.getItem('campuspeed-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f6faf9';
+        }
+      } catch {}
+    </script>
     <title>CAMPUSPEED Dashboard</title>
   </head>
   <body>

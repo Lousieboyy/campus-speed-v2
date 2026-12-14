@@ -1,6 +1,6 @@
 // HD scenes for <AsciiField>. Each factory returns { render, start?, followsPointer? }.
 // Vehicles are ray marched in metres; every scene is a full picture, edge to edge.
-import { clamp, drawBox, drawTag } from './engine';
+import { clamp, drawBox, drawTag, pick, theme } from './engine';
 import { createHdRenderer } from './hd';
 import { glow, lerp, line, poly, seeded, smooth, crown, tree } from './gateNight';
 
@@ -111,6 +111,7 @@ function shadeCar(x, y, z, dx, dy, dz, paint) {
   const ry = dy - 2 * facing * ny;
   const rx = dx - 2 * facing * nx;
   const fresnel = Math.pow(1 - Math.min(1, Math.abs(facing)), 3);
+  if (theme.day) { shadeCarDay(m, x, y, az, ny, nz, diffuse, ry, fresnel, paint); return; }
   // Reflected night: teal horizon, dark sky above, lamps as a hard highlight.
   const horizon = Math.exp(-Math.pow((ry - 0.12) * 3.4, 2));
   const spark = Math.pow(clamp(0.5 + 0.5 * Math.sin(ry * 5.2 + rx * 2.4 + 0.8)), 7);
@@ -144,8 +145,37 @@ function shadeCar(x, y, z, dx, dy, dz, paint) {
   }
 }
 
+// Daylight: the sky falls on every upward face, so form comes from shade, not glow.
+function shadeCarDay(m, x, y, az, ny, nz, diffuse, ry, fresnel, paint) {
+  if (m === CABIN) {
+    const roof = ny > 0.8;
+    const pillar = (Math.abs(x + 0.3) < 0.06 && az > 0.5) || y < 0.83;
+    if (!roof && !pillar) {
+      put(34, 58, 64);
+      mix(176, 214, 218, smooth(-0.1, 0.7, ry) * 0.6 + fresnel * 0.2);
+      return;
+    }
+  } else {
+    if (x > 1.9 && az > 0.42 && y > 0.5 && y < 0.76) { put(246, 250, 248); return; }
+    if (x < -1.95 && az > 0.4 && y > 0.54 && y < 0.8) { put(204, 48, 36); return; }
+    if (Math.abs(x) > 2 && az < 0.3 && y > 0.42 && y < 0.56) { put(250, 252, 251); return; }
+    if (x > 2.02 && az < 0.42 && y > 0.56 && y < 0.72) {
+      const bar = Math.sin(y * 150) > 0;
+      put(bar ? 110 : 34, bar ? 124 : 44, bar ? 124 : 46);
+      return;
+    }
+  }
+  const light = 0.42 + 0.68 * diffuse;
+  put(paint[0] * light, paint[1] * light, paint[2] * light);
+  mix(236, 246, 246, smooth(0.35, 0.95, ry) * 0.5 + fresnel * 0.12);
+  if (m === BODY && Math.abs(nz) > 0.6) {
+    if (y < 0.5) mix(40, 50, 52, 0.6);
+    if (Math.abs(x - 0.78) < 0.02 || Math.abs(x + 0.3) < 0.02 || Math.abs(x + 1.02) < 0.02) mix(30, 38, 40, 0.75);
+  }
+}
+
 /* --------------------------------------------------------------------------
-   Night around the car
+   The world around the car
    -------------------------------------------------------------------------- */
 const MOON = [-0.83, 0.24, -0.5];
 
@@ -153,6 +183,8 @@ function shadeSky(dx, dy, dz) {
   const az = Math.atan2(dz, dx);
   const ridge = 0.075 + 0.025 * Math.sin(az * 3 + 1) + 0.018 * Math.sin(az * 7.3);
   const tops = 0.02 + 0.085 * noise(az * 8 + 40, 3) + 0.035 * noise(az * 24 + 90, 7);
+
+  if (theme.day) { shadeSkyDay(az, dx, dy, dz, ridge, tops); return; }
 
   if (dy < tops) {
     // Tree crowns: leaf noise, lit from the lamps below
@@ -183,9 +215,37 @@ function shadeSky(dx, dy, dz) {
   if (ld < 0.12) add(220, 246, 234, Math.pow(1 - ld / 0.12, 3) * 0.95);
 }
 
+function shadeSkyDay(az, dx, dy, dz, ridge, tops) {
+  if (dy < tops) {
+    const clump = noise(az * 16 + 100, dy * 34 + 20);
+    const fine = noise(az * 70 + 300, dy * 120);
+    const v = (0.15 + 0.8 * clump + 0.35 * fine * fine) * (0.55 + 0.6 * clamp(dy / tops));
+    put(36 + 92 * v, 84 + 106 * v, 58 + 74 * v);
+  } else if (dy < ridge) {
+    put(150, 188, 170);
+  } else {
+    const k = Math.exp(-dy * 3.4);
+    put(150 + 88 * k, 197 + 50 * k, 209 + 35 * k);
+    const cloud = noise(az * 4 + 60, dy * 22) * 0.6 + noise(az * 11 + 20, dy * 40 + 8) * 0.4;
+    mix(255, 255, 255, smooth(0.45, 0.75, cloud) * 0.9);
+    const sun = dx * MOON[0] + dy * MOON[1] + dz * MOON[2];
+    if (sun > 0.9965) put(255, 200, 84);
+    else if (sun > 0.94) mix(255, 238, 184, Math.pow((sun - 0.94) / 0.06, 2) * 0.8);
+  }
+  const la = az / 0.42 - Math.floor(az / 0.42) - 0.5;
+  if (dy > 0 && dy < 0.15 && Math.abs(la * 0.42) < 0.004) mix(84, 100, 100, 0.8);
+}
+
 // Shared road surface: light thrown by the car, its shadow, and distance haze.
 function finishGround(forward, side, dist, lit) {
   const a = Math.abs(side);
+  if (theme.day) {
+    // Soft shadow, pulled away from the sun
+    const edge = Math.max(Math.abs(forward - 0.1) - 2.2, Math.abs(side + 0.25) - 1.1);
+    mix(62, 76, 80, (1 - smooth(-0.15, 0.3, edge)) * 0.78);
+    mix(222, 236, 232, smooth(9, 46, dist) * 0.75);
+    return;
+  }
   if (Math.abs(forward) < 2.25 && a < 1.02) { mix(6, 9, 10, 0.9); return; }
   if (lit) {
     const ahead = forward - 2.1;
@@ -199,8 +259,8 @@ function finishGround(forward, side, dist, lit) {
   mix(24, 58, 52, smooth(9, 46, dist) * 0.8);
 }
 
-const asphalt = (gx, gz) => { const v = 0.82 + 0.34 * noise(gx * 2.6, gz * 2.6); put(40 * v, 50 * v, 51 * v); };
-const grass = (gx, gz) => { const v = 0.22 + 1.05 * noise(gx * 0.7, gz * 0.7) * (0.55 + 0.7 * noise(gx * 3, gz * 3)); put(34 * v, 96 * v, 71 * v); };
+const asphalt = (gx, gz) => { const v = 0.82 + 0.34 * noise(gx * 2.6, gz * 2.6); if (theme.day) put(156 * v + 12, 166 * v + 12, 167 * v + 12); else put(40 * v, 50 * v, 51 * v); };
+const grass = (gx, gz) => { const v = 0.22 + 1.05 * noise(gx * 0.7, gz * 0.7) * (0.55 + 0.7 * noise(gx * 3, gz * 3)); if (theme.day) put(104 + 46 * v, 152 + 42 * v, 108 + 40 * v); else put(34 * v, 96 * v, 71 * v); };
 
 /* --------------------------------------------------------------------------
    Camera loop. Returns the car's box on screen and a projector.
@@ -247,9 +307,10 @@ function renderWorld(grid, rgb, { eye, target, zoom, cx = 0.5, cy = 0.5, car, gr
       }
       const k = (j * cols + i) * 3;
       const f = shade ? shade(i / cols, j / rows) : 1;
-      rgb[k] = C[0] * f;
-      rgb[k + 1] = C[1] * f;
-      rgb[k + 2] = C[2] * f;
+      const fade = theme.day ? 1 - f : 0; // quiet areas go to the page: light by day, dark by night
+      rgb[k] = C[0] * f + 246 * fade;
+      rgb[k + 1] = C[1] * f + 250 * fade;
+      rgb[k + 2] = C[2] * f + 249 * fade;
     }
   }
 
@@ -281,6 +342,7 @@ function bloom(grid, rgb, p, radius, color, strength) {
 }
 
 function carLights(grid, rgb, view, eye, car) {
+  if (theme.day) return;
   const toward = (eye[0] - car.x) / Math.hypot(eye[0] - car.x, eye[2] - car.z || 0.01);
   const front = toward > 0;
   for (const side of [-0.56, 0.56]) {
@@ -292,6 +354,8 @@ function carLights(grid, rgb, view, eye, car) {
 }
 
 const SILVER = [206, 220, 217];
+const LINE_DAY = [255, 255, 255];
+const KERB_DAY = [226, 233, 231];
 const RED = [214, 74, 62];
 
 /* --------------------------------------------------------------------------
@@ -318,13 +382,13 @@ export function detectedCarScene({ cx = 0.5, cy = 0.5, zoom = 1.1 } = {}) {
           const side = Math.abs(gz);
           const aa = dist * 0.005;
           if (side > 3.4) grass(gx + travel, gz); else asphalt(gx + travel, gz);
-          if (side < 2.5 + 0.09 + aa && side > 2.5 - 0.09 - aa && (((gx + travel) % 4) + 4) % 4 < 2.4) put(222, 234, 230);
-          if (Math.abs(side - 3.4) < 0.1 + aa) put(140, 158, 153);
+          if (side < 2.5 + 0.09 + aa && side > 2.5 - 0.09 - aa && (((gx + travel) % 4) + 4) % 4 < 2.4) put(...pick(LINE_DAY, [222, 234, 230]));
+          if (Math.abs(side - 3.4) < 0.1 + aa) put(...pick(KERB_DAY, [140, 158, 153]));
         },
         // Quiet behind the headline
         shade: (u, v) => (stacked
-          ? 0.3 + 0.7 * smooth(0.32, 0.44, v)
-          : (1 - 0.72 * (1 - smooth(0.42, 0.72, u)) * (1 - smooth(0.26, 0.42, v))) * (0.4 + 0.6 * smooth(0.05, 0.14, v))),
+          ? pick(0.16, 0.3) + pick(0.84, 0.7) * smooth(0.32, 0.44, v)
+          : (1 - pick(0.84, 0.72) * (1 - smooth(0.42, 0.72, u)) * (1 - smooth(0.26, 0.42, v))) * (0.4 + 0.6 * smooth(0.05, 0.14, v))),
       });
       carLights(grid, rgb, view, eye, car);
       hd.draw(ctx, grid, font);
@@ -352,13 +416,16 @@ export function roadCameraScene({ plate = 'MDE 4582' } = {}) {
         ground(gx, gz, dist) {
           const wide = dist * 0.007;
           if (gz < -4.4 || gz > 3.8) grass(gx, gz); else asphalt(gx, gz);
-          if (Math.abs(gz + 4.4) < 0.1 + wide || Math.abs(gz - 3.8) < 0.1 + wide) put(212, 226, 222);
-          if (Math.abs(gz + 0.1) < 0.07 + wide * 0.8 && ((gx % 3) + 3) % 3 < 1.8) put(212, 226, 222);
+          if (Math.abs(gz + 4.4) < 0.1 + wide || Math.abs(gz - 3.8) < 0.1 + wide) put(...pick(LINE_DAY, [212, 226, 222]));
+          if (Math.abs(gz + 0.1) < 0.07 + wide * 0.8 && ((gx % 3) + 3) % 3 < 1.8) put(...pick(LINE_DAY, [212, 226, 222]));
           if (gz > -4.4 && gz < 3.8) {
             const d = Math.abs(gx - LINE);
             const core = 0.07 + dist * dist * 0.002;
-            if (d < core) put(255, 122, 107);
-            else if (d < 1.7) add(255, 84, 68, Math.pow(1 - d / 1.7, 2) * (crossed ? 0.75 : 0.34));
+            if (d < core) put(...pick([206, 48, 34], [255, 122, 107]));
+            else if (d < 1.7) {
+              const k = Math.pow(1 - d / 1.7, 2) * (crossed ? 0.75 : 0.34);
+              if (theme.day) mix(230, 96, 80, k * 0.8); else add(255, 84, 68, k);
+            }
           }
         },
       });
@@ -391,7 +458,7 @@ export function citationScene({ zoom = 1, yaw = 0.8, tag, plate, cy = 0.52 } = {
         ground(gx, gz, dist) {
           const side = Math.abs(gz);
           if (side > 3.2) grass(gx, gz); else asphalt(gx, gz);
-          if (Math.abs(side - 2.3) < 0.08 + dist * 0.005) put(212, 226, 222);
+          if (Math.abs(side - 2.3) < 0.08 + dist * 0.005) put(...pick(LINE_DAY, [212, 226, 222]));
         },
       });
       carLights(grid, rgb, view, eye, car);
@@ -407,7 +474,7 @@ export function citationScene({ zoom = 1, yaw = 0.8, tag, plate, cy = 0.52 } = {
    Overview cards. Pictures run edge to edge and go quiet under the card text.
    -------------------------------------------------------------------------- */
 const FOCUS = 0.77; // where the subject stands across the card
-const cardShade = (u) => 0.13 + 0.87 * smooth(0.42, 0.66, u);
+const cardShade = (u) => pick(0.08, 0.13) + pick(0.92, 0.87) * smooth(0.42, 0.66, u);
 
 export function topDownCarScene() {
   const hd = createHdRenderer();
@@ -424,8 +491,8 @@ export function topDownCarScene() {
         ground(gx, gz) {
           const side = Math.abs(gz);
           if (side > 2.5) grass(gx, gz); else asphalt(gx, gz);
-          if (Math.abs(side - 2.5) < 0.09) put(150, 168, 163);
-          if (Math.abs(side - 1.75) < 0.07 && (((gx + t * 3) % 2) + 2) % 2 < 1.2) put(222, 234, 230);
+          if (Math.abs(side - 2.5) < 0.09) put(...pick(KERB_DAY, [150, 168, 163]));
+          if (Math.abs(side - 1.75) < 0.07 && (((gx + t * 3) % 2) + 2) % 2 < 1.2) put(...pick(LINE_DAY, [222, 234, 230]));
         },
       });
       // The laser sweeps the length of the car
@@ -437,7 +504,11 @@ export function topDownCarScene() {
           if (Math.abs((i + 0.5) * grid.cw - grid.w * FOCUS) > grid.h * 0.27) continue;
           const k = (j * grid.cols + i) * 3;
           const f = d < 0.6 ? 1 : 0.4 * (1 - d / 3);
-          rgb[k] += 255 * f; rgb[k + 1] += 70 * f; rgb[k + 2] += 56 * f;
+          if (theme.day) {
+            rgb[k] += (214 - rgb[k]) * f; rgb[k + 1] += (52 - rgb[k + 1]) * f; rgb[k + 2] += (38 - rgb[k + 2]) * f;
+          } else {
+            rgb[k] += 255 * f; rgb[k + 1] += 70 * f; rgb[k + 2] += 56 * f;
+          }
         }
       }
       hd.draw(ctx, grid, font);
@@ -457,11 +528,11 @@ function paintedCard(start, still, live, overlay) {
       const width = grid.w / s;
       if (hd.resize(grid, deviceScale())) {
         base = document.createElement('canvas');
-        base.width = Math.ceil(grid.w);
-        base.height = Math.ceil(grid.h);
+        base.width = Math.ceil(grid.w) + 8; // cover the grid's overhang
+        base.height = Math.ceil(grid.h) + 8;
         const g = base.getContext('2d');
         g.scale(s, s);
-        still(g, width, width * FOCUS);
+        still(g, width + 10, width * FOCUS);
       }
       hd.sample(grid, (g) => {
         g.drawImage(base, 0, 0);
@@ -476,8 +547,15 @@ function paintedCard(start, still, live, overlay) {
   };
 }
 
-function nightSky(g, width, horizon) {
+function cardSky(g, width, horizon) {
   const sky = g.createLinearGradient(0, 0, 0, horizon);
+  if (theme.day) {
+    sky.addColorStop(0, 'rgb(156,201,212)');
+    sky.addColorStop(1, 'rgb(238,246,243)');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, width, 190);
+    return;
+  }
   sky.addColorStop(0, 'rgb(15,21,27)');
   sky.addColorStop(0.6, 'rgb(24,52,52)');
   sky.addColorStop(1, 'rgb(62,132,112)');
@@ -490,26 +568,26 @@ function nightSky(g, width, horizon) {
 // 35 km/h: the roadside sign, with headlights sweeping over it
 export function speedZoneScene() {
   return paintedCard(0.9, (g, width, x) => {
-    nightSky(g, width, 140);
+    cardSky(g, width, 140);
     const rnd = seeded(3);
     for (let k = -20; k < width + 20; k += 26) tree(g, rnd, k, 148, 74 + rnd() * 38, 0.8, 1);
-    poly(g, 'rgb(20,58,44)', [[0, 142], [width, 142], [width, 190], [0, 190]]);
-    poly(g, 'rgb(40,51,52)', [[x - 150, 190], [x - 62, 142], [x - 52, 142], [x - 8, 190]]);
-    line(g, 'rgb(214,228,224)', 2.4, [[x - 150, 190], [x - 62, 142]]);
-    line(g, 'rgb(214,228,224)', 2.4, [[x - 8, 190], [x - 52, 142]]);
+    poly(g, pick('rgb(138,182,140)', 'rgb(20,58,44)'), [[0, 142], [width, 142], [width, 190], [0, 190]]);
+    poly(g, pick('rgb(164,174,174)', 'rgb(40,51,52)'), [[x - 150, 190], [x - 62, 142], [x - 52, 142], [x - 8, 190]]);
+    line(g, pick('rgb(255,255,255)', 'rgb(214,228,224)'), 2.4, [[x - 150, 190], [x - 62, 142]]);
+    line(g, pick('rgb(255,255,255)', 'rgb(214,228,224)'), 2.4, [[x - 8, 190], [x - 52, 142]]);
     for (let k = 0; k < 6; k++) crown(g, rnd, x - 40 + k * 26, 176 + (k % 2) * 8, 15, 7, 1, 1);
-    line(g, 'rgb(150,168,164)', 6, [[x, 92], [x, 182]]);
+    line(g, pick('rgb(96,112,112)', 'rgb(150,168,164)'), 6, [[x, 92], [x, 182]]);
     line(g, 'rgb(232,242,239)', 2, [[x - 1.5, 92], [x - 1.5, 182]]);
   }, (g, t, width, x) => {
     const sweep = 0.5 + 0.5 * Math.sin(t * 1.8);
-    glow(g, x, 68, 96, '190,238,220', 0.25 + 0.3 * sweep);
-    g.fillStyle = 'rgb(236,96,80)';
+    if (!theme.day) glow(g, x, 68, 96, '190,238,220', 0.25 + 0.3 * sweep);
+    g.fillStyle = pick('rgb(206,48,34)', 'rgb(236,96,80)');
     g.beginPath(); g.arc(x, 68, 50, 0, 7); g.fill();
-    g.fillStyle = `rgb(${206 + 40 * sweep},${218 + 34 * sweep},${214 + 36 * sweep})`;
+    g.fillStyle = pick('rgb(255,255,255)', `rgb(${206 + 40 * sweep},${218 + 34 * sweep},${214 + 36 * sweep})`);
     g.beginPath(); g.arc(x, 68, 37, 0, 7); g.fill();
-    glow(g, x - 57, 142, 16 + 10 * sweep, '240,252,246', 0.9);
+    if (!theme.day) glow(g, x - 57, 142, 16 + 10 * sweep, '240,252,246', 0.9);
   }, (ctx, s, x, palette, fontFamily) => {
-    ctx.fillStyle = palette.ink;
+    ctx.fillStyle = '#171a1f'; // black on white, like the real sign
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `500 ${42 * s}px ${fontFamily}`;
@@ -520,39 +598,39 @@ export function speedZoneScene() {
 // Cloud IoT: the edge mast sending only a few packets up to the cloud
 export function edgeTowerScene() {
   return paintedCard(0.5, (g, width, x) => {
-    nightSky(g, width, 150);
+    cardSky(g, width, 150);
     const rnd = seeded(8);
     for (let k = -20; k < width + 20; k += 24) tree(g, rnd, k, 168, 54 + rnd() * 34, 0.75, 1);
-    poly(g, 'rgb(22,62,47)', [[0, 162], [width, 162], [width, 190], [0, 190]]);
+    poly(g, pick('rgb(138,182,140)', 'rgb(22,62,47)'), [[0, 162], [width, 162], [width, 190], [0, 190]]);
     // Equipment hut
-    poly(g, 'rgb(112,130,127)', [[x + 26, 148], [x + 70, 148], [x + 70, 176], [x + 26, 176]]);
-    line(g, 'rgb(214,228,224)', 3, [[x + 23, 148], [x + 73, 148]]);
-    poly(g, 'rgb(226,206,140)', [[x + 33, 155], [x + 46, 155], [x + 46, 163], [x + 33, 163]]);
-    poly(g, 'rgb(18,26,26)', [[x + 54, 156], [x + 64, 156], [x + 64, 176], [x + 54, 176]]);
+    poly(g, pick('rgb(190,202,199)', 'rgb(112,130,127)'), [[x + 26, 148], [x + 70, 148], [x + 70, 176], [x + 26, 176]]);
+    line(g, pick('rgb(104,122,121)', 'rgb(214,228,224)'), 3, [[x + 23, 148], [x + 73, 148]]);
+    poly(g, pick('rgb(70,98,104)', 'rgb(226,206,140)'), [[x + 33, 155], [x + 46, 155], [x + 46, 163], [x + 33, 163]]);
+    poly(g, pick('rgb(60,76,78)', 'rgb(18,26,26)'), [[x + 54, 156], [x + 64, 156], [x + 64, 176], [x + 54, 176]]);
     // Lattice mast
-    for (const side of [-1, 1]) line(g, 'rgb(220,232,229)', 3, [[x + side * 20, 178], [x + side * 3, 84]]);
+    for (const side of [-1, 1]) line(g, pick('rgb(74,90,92)', 'rgb(220,232,229)'), 3, [[x + side * 20, 178], [x + side * 3, 84]]);
     for (let k = 0; k < 6; k++) {
       const y = 178 - k * 16;
       const half = lerp(20, 3, (178 - y) / 94);
       const next = lerp(20, 3, (194 - y) / 94);
-      line(g, 'rgb(150,168,164)', 1.6, [[x - half, y], [x + next, y - 16]]);
-      line(g, 'rgb(150,168,164)', 1.6, [[x + half, y], [x - next, y - 16]]);
+      line(g, pick('rgb(112,128,128)', 'rgb(150,168,164)'), 1.6, [[x - half, y], [x + next, y - 16]]);
+      line(g, pick('rgb(112,128,128)', 'rgb(150,168,164)'), 1.6, [[x + half, y], [x - next, y - 16]]);
     }
-    line(g, 'rgb(236,246,243)', 3, [[x, 86], [x, 72]]);
+    line(g, pick('rgb(74,90,92)', 'rgb(236,246,243)'), 3, [[x, 86], [x, 72]]);
     // Cloud, lit from below by the uplink
     for (const [dx, dy, r, v] of [[-34, 40, 18, 168], [34, 40, 19, 168], [-14, 30, 23, 206], [14, 27, 25, 226], [0, 42, 22, 190]]) {
-      g.fillStyle = `rgb(${v},${v + 14},${v + 10})`;
+      g.fillStyle = pick(`rgb(${v + 24},${v + 28},${v + 27})`, `rgb(${v},${v + 14},${v + 10})`);
       g.beginPath(); g.arc(x + dx, dy, r, 0, 7); g.fill();
     }
-    glow(g, x, 58, 52, '47,184,146', 0.75);
+    glow(g, x, 58, 52, pick('1,141,107', '47,184,146'), pick(0.5, 0.75));
   }, (g, t, width, x) => {
     for (let i = 0; i < 3; i++) {
       const p = (t * 0.45 + i / 3) % 1;
-      g.strokeStyle = `rgba(80,232,180,${0.95 * (1 - p)})`;
+      g.strokeStyle = `rgba(${pick('1,120,92', '80,232,180')},${0.95 * (1 - p)})`;
       g.lineWidth = 3;
       for (const turn of [0, Math.PI]) { g.beginPath(); g.arc(x, 78, 12 + p * 38, turn - 0.62, turn + 0.62); g.stroke(); }
-      glow(g, x, 74 - ((t * 0.8 + i / 3) % 1) * 26, 8, '190,255,228', 0.95);
+      glow(g, x, 74 - ((t * 0.8 + i / 3) % 1) * 26, 8, pick('1,120,92', '190,255,228'), 0.95);
     }
-    glow(g, x, 72, 10, '255,110,94', 0.5 + 0.5 * Math.sin(t * 4));
+    glow(g, x, 72, 10, pick('206,48,34', '255,110,94'), 0.5 + 0.5 * Math.sin(t * 4));
   });
 }
